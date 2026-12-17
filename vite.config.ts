@@ -12,6 +12,6 @@ export default defineConfig({
   test: {
     // jsdom gives us DOMParser + a window for DOMPurify in unit tests
     environment: 'jsdom',
-    include: ['src/**/*.test.ts'],
+    include: ['src/**/*.test.ts', 'src/**/*.test.tsx'],
   },
 })

@@ -64,3 +64,54 @@ recognised becomes a rawHtml block, so nothing is lost. Ids are reused by positi
 `</style>` break-outs and legacy script vectors.
 **Rejected:** Regex sanitizing; `dangerouslySetInnerHTML` in the app DOM.
 **Trade-off:** Some markup is removed; the UI will show a "removed" count per block.
+
+## 009 – One Zustand store, Immer for updates, zundo for undo/redo
+
+**Context:** Visual editor, inspector, preview and export must always agree; undo/redo wanted.
+**Decision:** One store holds all templates. Components read slices with selectors and change
+data only through typed actions. Immer lets actions "mutate" a draft while producing immutable
+state with structural sharing (unchanged blocks keep their identity, so `React.memo` skips them).
+zundo records snapshots of `templates` only, so selection and theme changes are not undo steps.
+**Rejected:** Redux Toolkit (more ceremony for one screen), React Context (every consumer
+re-renders on any change), per-panel local state (sync bugs).
+**Trade-off:** Snapshot history uses more memory than command-based undo; capped at 100 steps.
+
+## 010 – Undo grouping by field, not by time
+
+**Context:** Typing "Hello" fires 5 updates; users expect one undo step.
+**Decision:** Text-editing actions pass a group key (e.g. `props:<blockId>:text`). Consecutive
+updates with the same key within 1 s merge. Structural actions (add/move/delete) never merge.
+**Rejected:** Pure time-based throttling: it merged unrelated actions done quickly in a row.
+**Trade-off:** A module-level "pending group" variable; documented and tested.
+
+## 011 – Canvas renders React blocks with scoped CSS; preview is a sandboxed iframe
+
+**Context:** The canvas needs selection outlines, toolbars and drag handles; the preview must be
+exact and isolated.
+**Decision:** Canvas renders each block as React elements using the same tags/classes as the
+exporter. The template CSS is parsed with the browser's `CSSStyleSheet` and every selector is
+prefixed with `.mc-email` (`body` → `.mc-email`), so it can't restyle the editor. rawHtml blocks
+on the canvas get their own small sandboxed iframes, so user HTML never enters the app DOM.
+The preview pane is the real export HTML in a sandboxed iframe, updated in place (no reload
+flicker, scroll kept).
+**Rejected:** Canvas inside one big iframe (hard to drag between frames); raw CSS injection.
+**Trade-off:** Two renderers (React canvas + HTML string) must match; both use the same class
+names, and the preview is the source of truth for "what gets sent".
+
+## 012 – dnd-kit with a computed insert line for palette drags
+
+**Context:** Two drag types: palette → canvas (create) and block → block (reorder).
+**Decision:** One `DndContext`. Reorder uses dnd-kit's sortable preset (animated). Palette drags
+compute "before/after the block under the pointer" and draw a drop line. 4 px activation
+distance keeps clicks working. Keyboard sensor + screen-reader announcements for accessibility.
+**Rejected:** react-beautiful-dnd (archived), native HTML5 drag (no keyboard/touch support).
+**Trade-off:** Some custom code for the palette insert index.
+
+## 013 – Autosave to localStorage, re-validated on load
+
+**Context:** No backend, but work must survive a refresh.
+**Decision:** Debounced save of templates in the export format; on startup they go through the
+same `parseTemplates` validation as an imported file. ⌘S / Export "commit" a version (bump
+`version`, set `updatedAt`) only for templates edited since the last save.
+**Rejected:** IndexedDB (overkill for small JSON).
+**Trade-off:** ~5 MB storage limit; large data-URL images could hit it (handled silently).

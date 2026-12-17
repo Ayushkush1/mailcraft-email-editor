@@ -1,7 +1,8 @@
 # Mailcraft — drag-and-drop email template editor
 
-React 19 + TypeScript (strict) + Vite. Work in progress: the core data layer is done; the
-editor UI is being built next. The full README (architecture, sync model, security, trade-offs)
+React 19 + TypeScript (strict) + Vite. Work in progress: core data layer and the main editor
+screen (palette, drag-and-drop canvas, inspector, live preview, undo/redo, import/export) are
+done; the HTML/CSS code editor and the new-template dialog come next. The full README (architecture, sync model, security, trade-offs)
 will be completed before submission.
 
 ## Run it
@@ -26,8 +27,10 @@ shape can be imported from the app.
 ```
 src/
   core/        pure TypeScript, no React: types, validation, parse, serialize, render, sanitize
-  store/       app state (next phase)
-  features/    UI by feature (next phase)
+  store/       Zustand store (single source of truth), autosave
+  features/    UI by feature: topbar, palette, canvas, dnd, inspector, preview
+  components/  shared UI primitives (buttons, fields, segmented control)
+  lib/         small helpers (CSS scoping, downloads, class names)
   data/        user_templates.json
 ```
 

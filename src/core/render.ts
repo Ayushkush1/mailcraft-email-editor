@@ -124,8 +124,15 @@ export const PREVIEW_CSP =
 export function renderEmailDocument(
   blocks: Block[],
   css: string,
-  options: RenderOptions & { title?: string } = {},
+  options: RenderOptions & {
+    title?: string
+    /** No outer padding or width limit: for embedding one block in the canvas. */
+    bare?: boolean
+  } = {},
 ): string {
+  const bareCss = options.bare
+    ? 'html,body{margin:0!important;padding:0!important;background:transparent!important}.email-container{padding:0;max-width:none}'
+    : ''
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -135,6 +142,7 @@ export function renderEmailDocument(
 <title>${escapeHtml(options.title ?? 'Email preview')}</title>
 <style>${BASE_CSS}</style>
 <style>${sanitizeCss(css)}</style>
+${bareCss ? `<style>${bareCss}</style>` : ''}
 </head>
 <body>
 <div class="email-container">

@@ -1,54 +1,75 @@
 /**
- * Temporary shell for phase 1: proves the core layer works end to end in the browser.
- * Replaced by the real editor layout in the next phase.
+ * App layout:
+ *   [ top bar                                   ]
+ *   [ palette | canvas  (| preview) | inspector ]
+ * View mode (Edit / Split / Preview) decides what the centre shows.
  */
-import { useMemo, useState } from 'react'
-import sample from './data/user_templates.json'
-import { parseTemplates } from './core/parse'
-import { renderEmailDocument } from './core/render'
+import { useEffect } from 'react'
+import { Toaster } from 'sonner'
+import { cn } from './lib/cn'
+import { useEditorStore } from './store/editorStore'
+import { Canvas } from './features/canvas/Canvas'
+import { EditorDnd } from './features/dnd/EditorDnd'
+import { Inspector } from './features/inspector/Inspector'
+import { Palette } from './features/palette/Palette'
+import { PreviewPane } from './features/preview/PreviewPane'
+import { TopBar } from './features/topbar/TopBar'
+import { useShortcuts } from './features/useShortcuts'
 
 export default function App() {
-  const { templates, issues } = useMemo(() => parseTemplates(sample), [])
-  const [selectedId, setSelectedId] = useState(templates[0]?.id)
-  const selected = templates.find((t) => t.id === selectedId)
+  const viewMode = useEditorStore((s) => s.viewMode)
+  const theme = useEditorStore((s) => s.theme)
+  useShortcuts()
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme
+  }, [theme])
 
   return (
-    <div className="flex h-screen bg-[#F7F6F3] text-[#1F1E1C]">
-      <aside className="w-72 overflow-y-auto border-r border-[#E7E4DE] bg-white p-4">
-        <h1 className="mb-1 text-sm font-semibold">Mailcraft</h1>
-        <p className="mb-4 text-xs text-[#8A8780]">
-          {templates.length} templates loaded, {issues.length} issues
-        </p>
-        <ul className="space-y-1">
-          {templates.map((t) => (
-            <li key={t.id}>
-              <button
-                onClick={() => setSelectedId(t.id)}
-                className={`w-full rounded-lg px-3 py-2 text-left text-sm ${
-                  t.id === selectedId ? 'bg-[#E6EFEA]' : 'hover:bg-[#F7F6F3]'
-                }`}
-              >
-                <span className="block font-medium">{t.meta.name}</span>
-                <span className="text-xs text-[#8A8780]">
-                  {t.blocks.length} blocks · {t.meta.status}
-                </span>
-              </button>
-            </li>
-          ))}
-        </ul>
-      </aside>
-      <main className="flex-1 p-6">
-        {selected && (
-          <iframe
-            title="Email preview"
-            sandbox="allow-same-origin"
-            srcDoc={renderEmailDocument(selected.blocks, selected.styles, {
-              variables: { firstName: 'Ayush' },
-            })}
-            className="h-full w-full rounded-xl border border-[#E7E4DE] bg-white"
-          />
-        )}
-      </main>
+    <div className="grid h-full grid-rows-[auto_1fr] overflow-hidden">
+      <TopBar />
+      <EditorDnd>
+        <div
+          className={cn(
+            'grid min-h-0 transition-[grid-template-columns] duration-300 ease-calm',
+            viewMode === 'preview'
+              ? 'grid-cols-[0px_1fr_0px]'
+              : 'grid-cols-[264px_1fr_320px] xl:grid-cols-[272px_1fr_340px]',
+          )}
+        >
+          <aside
+            aria-label="Blocks"
+            className="min-h-0 overflow-y-auto overflow-x-hidden border-r border-line bg-surface px-4 pb-6"
+          >
+            {viewMode !== 'preview' && <Palette />}
+          </aside>
+
+          <main className="min-h-0 min-w-0">
+            {viewMode === 'edit' && <Canvas />}
+            {viewMode === 'preview' && <PreviewPane />}
+            {viewMode === 'split' && (
+              <div className="grid h-full grid-cols-2 divide-x divide-line">
+                <Canvas />
+                <PreviewPane />
+              </div>
+            )}
+          </main>
+
+          <aside
+            aria-label="Inspector"
+            className="min-h-0 overflow-hidden border-l border-line bg-surface"
+          >
+            {viewMode !== 'preview' && <Inspector />}
+          </aside>
+        </div>
+      </EditorDnd>
+      <Toaster
+        theme={theme}
+        position="bottom-center"
+        toastOptions={{
+          className: '!rounded-xl !border-line !bg-surface !text-ink !shadow-float !font-sans',
+        }}
+      />
     </div>
   )
 }
