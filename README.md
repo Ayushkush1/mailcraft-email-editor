@@ -6,8 +6,8 @@ phone, and export it back to the same JSON structure.
 
 ![Design step](docs/screenshots/1-design-email-style.png)
 
-**Live demo:** (https://mailcraft-email-editor.vercel.app)  
-**Demo video:** (https://drive.google.com/file/d/1SZmaxoBz2O60WLdIpSbGnIlo2_sJ0BzA/view?usp=sharing)
+**Live demo:** [mailcraft-email-editor.vercel.app](https://mailcraft-email-editor.vercel.app) · 
+**Demo video:** [Watch on Google Drive](https://drive.google.com/file/d/1SZmaxoBz2O60WLdIpSbGnIlo2_sJ0BzA/view?usp=sharing)
 
 ## Contents
 
