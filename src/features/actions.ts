@@ -102,7 +102,7 @@ export async function importFromFile(file: File): Promise<void> {
     return
   }
   store().importTemplates(templates, issues)
-  store().setStep('write')
+  store().setStep('design')
   const notes = [
     errors.length > 0 && `${errors.length} skipped`,
     fixed > 0 && `${fixed} small problems fixed`,

@@ -163,3 +163,19 @@ only for personalisation. Bricolage Grotesque for headings, Figtree for UI, JetB
 in code. One orchestrated motion (the sheet settling onto the desk); everything else responds
 to the user. Light and dark themes from the same tokens; reduced motion respected.
 **Rejected:** The first draft's cream + sage palette (reads as a generic AI-generated look).
+
+## 020 – One Design screen: visual style controls + a Visual/Code switch
+
+**Context:** Feedback: a separate Style step that only offered raw CSS/HTML made people leave
+the editor (and write code) just to change a colour.
+**Decision:** Steps are now Design → Review → Export. The Design screen holds everything about
+the email: blocks, block settings, and an "Email style" panel (colours, font, sizes, alignment,
+button roundness, five starting looks). A Visual/Code switch on the same screen shows the
+HTML and CSS stacked beside the same live email. This still meets the brief's "HTML/CSS
+editing mode", without a context switch.
+**How the controls stay in sync with code:** they keep no state. Each reads a declaration from
+the template CSS and writes it back with `setDeclaration` (core/cssEdit.ts), which changes only
+that one declaration and leaves the rest of the stylesheet untouched. Controls, CSS editor,
+canvas and preview therefore always agree. Tested in cssEdit.test.ts.
+**Trade-off:** Controls target the class names the blocks use (body, h1, p, a.button). Styles
+written for other selectors are edited in Code mode.

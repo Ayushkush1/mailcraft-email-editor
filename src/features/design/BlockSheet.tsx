@@ -35,7 +35,7 @@ export function BlockSheet({ block }: { block: Block }) {
             Block {index + 1} of {count}
           </p>
         </div>
-        <IconButton label="Close (Esc)" onClick={() => selectBlock(null)}>
+        <IconButton label="Back to email style (Esc)" onClick={() => selectBlock(null)}>
           <X className="size-4" />
         </IconButton>
       </div>

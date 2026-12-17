@@ -27,7 +27,7 @@ export function useShortcuts(): void {
 
       // Inside the code editor, CodeMirror's own undo applies (its changes flow to the store).
       const inCode = !!(e.target as HTMLElement | null)?.closest?.('.cm-editor')
-      if (mod && /^[1-4]$/.test(key)) {
+      if (mod && /^[1-3]$/.test(key)) {
         e.preventDefault()
         const step = STEPS[Number(key) - 1]
         if (step) s.setStep(step)
@@ -53,7 +53,7 @@ export function useShortcuts(): void {
       if (isTyping(e.target)) return
 
       // Block shortcuts only make sense where blocks are on screen.
-      if (s.step !== 'write') return
+      if (s.step !== 'design') return
       const selected = s.selectedBlockId
       if (mod && key === 'd' && selected) {
         e.preventDefault()

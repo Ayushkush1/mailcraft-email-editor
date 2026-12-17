@@ -38,7 +38,7 @@ export function NewTemplateDialog({ open, onClose }: { open: boolean; onClose: (
         .filter(Boolean),
       starter,
     })
-    setStep('write')
+    setStep('design')
     toast.success(`Created ${finalName}`, {
       description:
         starter === 'blank'

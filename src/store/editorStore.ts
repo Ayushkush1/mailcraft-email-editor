@@ -32,13 +32,16 @@ import type {
 
 /**
  * The guided flow. Each step shows only the tools it needs:
- *   write  - build the email from blocks (canvas, block dock, block settings)
- *   style  - edit HTML and CSS directly, with a live preview
- *   review - see it as readers will (desktop + mobile) with a pre-send checklist
+ *   design - content and look on one screen: blocks, block settings, email style, and a
+ *            Visual/Code switch for editing the HTML and CSS directly
+ *   review - see it as readers will (desktop + phone) with a pre-send checklist
  *   export - save a version and download JSON
  */
-export const STEPS = ['write', 'style', 'review', 'export'] as const
+export const STEPS = ['design', 'review', 'export'] as const
 export type Step = (typeof STEPS)[number]
+
+/** Design step mode: visual controls, or the HTML/CSS code editors (same screen, same email). */
+export type DesignMode = 'visual' | 'code'
 export type Device = 'desktop' | 'mobile'
 export type Theme = 'light' | 'dark'
 
@@ -58,6 +61,7 @@ interface UiState {
   /** Block that should briefly glow (just added or moved). */
   flashBlockId: string | null
   step: Step
+  designMode: DesignMode
   device: Device
   theme: Theme
   previewVariables: Record<string, string>
@@ -85,6 +89,7 @@ interface Actions {
   moveSelectedBlock: (direction: -1 | 1) => void
   // ui
   setStep: (step: Step) => void
+  setDesignMode: (mode: DesignMode) => void
   setDevice: (device: Device) => void
   setTheme: (theme: Theme) => void
   setPreviewVariable: (key: string, value: string) => void
@@ -129,7 +134,8 @@ export const useEditorStore = create<EditorState>()(
         importIssues: [],
         lastSavedAt: null,
         flashBlockId: null,
-        step: 'write',
+        step: 'design',
+        designMode: 'visual',
         device: 'desktop',
         theme: 'light',
         previewVariables: { firstName: 'Ayush' },
@@ -282,6 +288,7 @@ export const useEditorStore = create<EditorState>()(
 
         // ---------- ui ----------
         setStep: (step) => set((s) => void (s.step = step)),
+        setDesignMode: (mode) => set((s) => void (s.designMode = mode)),
         setDevice: (device) => set((s) => void (s.device = device)),
         setTheme: (theme) => set((s) => void (s.theme = theme)),
         setPreviewVariable: (key, value) => set((s) => void (s.previewVariables[key] = value)),

@@ -7,8 +7,7 @@ import { STEPS, useEditorStore, type Step } from '../../store/editorStore'
 import { STEP_INFO } from './steps'
 
 const PROMPTS: Record<Step, string> = {
-  write: 'Happy with the words and layout?',
-  style: 'Colours and spacing looking right?',
+  design: 'Happy with how it reads and looks?',
   review: 'Read it through on both screens?',
   export: '',
 }

@@ -123,7 +123,7 @@ function FindingRow({ finding }: { finding: Finding }) {
   const warning = finding.severity === 'warning'
   const go = () => {
     if (!finding.blockId) return
-    setStep('write')
+    setStep('design')
     selectBlock(finding.blockId)
   }
   const Icon = warning ? AlertTriangle : Lightbulb

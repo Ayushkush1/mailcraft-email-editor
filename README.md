@@ -1,11 +1,12 @@
 # Mailcraft — drag-and-drop email template editor
 
-React 19 + TypeScript (strict) + Vite. A guided editor: **Write → Style → Review → Export**.
+React 19 + TypeScript (strict) + Vite. A guided editor in three steps: **Design → Review → Export**.
 
-- **Write:** drag blocks from the dock or press "+" between blocks; double-click text to edit in
-  place; block settings slide in when you select a block; undo/redo everywhere.
-- **Style:** edit the template CSS and the email HTML; both stay in sync with the blocks and the
-  live preview (desktop or phone width).
+- **Design:** one screen for content and look. Drag blocks from the dock or press "+" between
+  blocks; double-click text to edit in place; select a block to edit its settings. With nothing
+  selected, the **Email style** panel changes colours, font, sizes and button shape. A
+  **Visual / Code** switch shows the email's HTML and CSS beside the same live email; edits in
+  either direction update the other immediately. Undo/redo everywhere.
 - **Review:** desktop and phone previews side by side, plus a "before you send" checklist that
   links each problem to its block.
 - **Export:** download one template or all, in the original JSON structure; copy email HTML.
@@ -35,7 +36,7 @@ shape can be imported from the app.
 src/
   core/        pure TypeScript, no React: types, validation, parse, serialize, render, sanitize
   store/       Zustand store (single source of truth), autosave
-  features/    UI by feature: topbar, shell (steps), write, canvas, dnd, style, review, export, templates
+  features/    UI by feature: topbar, shell (steps), design, canvas, dnd, review, export, templates
   components/  shared UI primitives (buttons, fields, segmented control)
   lib/         small helpers (CSS scoping, downloads, class names)
   data/        user_templates.json
