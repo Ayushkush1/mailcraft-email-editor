@@ -48,14 +48,15 @@ All source files are TypeScript (`.ts`/`.tsx`), including config and tests.
 
 ## What it does
 
-The editor is a guided flow of three steps. Each step shows only the tools it needs, and a bar
-at the bottom always names the next move.
+The editor is a guided flow of two steps, Design and Review. Each step shows only the tools it
+needs, and a bar at the bottom always names the next move. **Export** is a button in the top bar
+that opens a dialog from anywhere.
 
 | Step | What you do |
 | --- | --- |
 | **1. Design** | Build the email and set its look on one screen. Drag blocks from the dock, or press **+** between blocks. Double-click text to edit it in place. The right panel shows the selected block's settings at the top and **Email style** (colours, font, sizes, button shape) below, together in one column. Switch to **Code** to edit the HTML and CSS beside the same live email. Zoom in, out, or **Fit** the whole email to the screen. |
 | **2. Review** | See the email on a desktop screen and a phone side by side, set a sample name for `{{firstName}}`, and go through a **Before you send** checklist (local-only images, buttons without links, empty text, missing alt text, removed unsafe HTML). Each item takes you to the block. |
-| **3. Export** | Download this template or all templates as JSON in the original structure, or copy the email HTML. See exactly what will be downloaded before you download it. |
+| **Export** (top bar, any time) | A dialog: download this template or all templates as JSON in the original structure, or copy the email HTML. See exactly what will be downloaded before you download it. |
 
 Also: undo/redo for every edit, duplicate, keyboard shortcuts, template search, image upload,
 light and dark themes, and a layout for phones.
@@ -66,7 +67,7 @@ light and dark themes, and a layout for phones.
 | ![Review](docs/screenshots/4-review.png) | ![Export](docs/screenshots/5-export.png) |
 | ![New template](docs/screenshots/6-new-template.png) | ![Dark mode](docs/screenshots/7-dark-mode.png) |
 
-**Keyboard:** ⌘/Ctrl+1–3 steps, ⌘Z / ⇧⌘Z undo/redo, ⌘D duplicate, Delete remove, ↑/↓ select,
+**Keyboard:** ⌘/Ctrl+1–2 steps, ⇧⌘E export, ⌘Z / ⇧⌘Z undo/redo, ⌘D duplicate, Delete remove, ↑/↓ select,
 ⌥↑/⌥↓ move, ⌘S save a version, ⌘+ / ⌘− / ⌘0 zoom and fit, Esc deselect.
 
 ## Architecture

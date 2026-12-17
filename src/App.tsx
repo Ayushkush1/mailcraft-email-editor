@@ -1,12 +1,12 @@
 /**
- * App layout: a quiet top bar (template, the 3-step journey, history), and below it the
+ * App layout: a quiet top bar (template, the 2-step journey and Export, history), and below it the
  * current step. Each step shows only the tools it needs.
  */
 import { useEffect } from 'react'
 import { Toaster } from 'sonner'
 import { useEditorStore } from './store/editorStore'
 import { EditorDnd } from './features/dnd/EditorDnd'
-import { ExportStep } from './features/export/ExportStep'
+import { ExportDialog } from './features/export/ExportDialog'
 import { ReviewStep } from './features/review/ReviewStep'
 import { TopBar } from './features/topbar/TopBar'
 import { useShortcuts } from './features/useShortcuts'
@@ -31,8 +31,8 @@ export default function App() {
           </EditorDnd>
         )}
         {step === 'review' && <ReviewStep />}
-        {step === 'export' && <ExportStep />}
       </main>
+      <ExportDialog />
       <Toaster
         theme={theme}
         position="bottom-center"

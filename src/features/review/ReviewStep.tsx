@@ -23,49 +23,51 @@ export function ReviewStep() {
   const ready = isReadyToSend(findings)
 
   return (
-    <div className="grid h-full min-h-0 grid-rows-[1fr_auto] overflow-y-auto lg:grid-cols-[1fr_340px] lg:grid-rows-1 lg:overflow-hidden xl:grid-cols-[1fr_380px]">
-      <section
-        aria-label="Previews"
-        className="relative min-w-0 bg-desk lg:min-h-0 lg:overflow-auto"
-      >
-        <div className="flex min-h-full flex-wrap items-start justify-center gap-10 px-4 pt-6 pb-32 md:px-10 md:pt-10">
-          <figure className="hidden w-full max-w-[680px] min-w-[420px] flex-1 md:block">
-            <figcaption className="mb-3 text-[13px] font-medium text-muted">
-              On a computer
-            </figcaption>
-            <div className="overflow-hidden rounded-[18px] bg-white shadow-paper ring-1 ring-black/5">
-              <div className="flex h-9 items-center gap-1.5 border-b border-black/5 bg-[#f4f5f9] px-4">
-                <span className="size-2.5 rounded-full bg-[#e3e4ec]" />
-                <span className="size-2.5 rounded-full bg-[#e3e4ec]" />
-                <span className="size-2.5 rounded-full bg-[#e3e4ec]" />
-                <span className="ml-3 truncate text-[12px] text-[#4a4d63]">
-                  {template.meta.name}
-                </span>
+    <div className="grid h-full min-h-0 grid-rows-[minmax(0,1fr)_auto] lg:grid-cols-[1fr_340px] lg:grid-rows-1 xl:grid-cols-[1fr_380px]">
+      <section aria-label="Previews" className="relative min-h-0 min-w-0 bg-desk">
+        {/* Only this inner area scrolls, so the next-step bar below it stays in place. */}
+        <div className="h-full overflow-auto">
+          <div className="flex min-h-full flex-wrap items-start justify-center gap-10 px-4 pt-6 pb-32 md:px-10 md:pt-10">
+            <figure className="hidden w-full max-w-[680px] min-w-[420px] flex-1 md:block">
+              <figcaption className="mb-3 text-[13px] font-medium text-muted">
+                On a computer
+              </figcaption>
+              <div className="overflow-hidden rounded-[18px] bg-white shadow-paper ring-1 ring-black/5">
+                <div className="flex h-9 items-center gap-1.5 border-b border-black/5 bg-[#f4f5f9] px-4">
+                  <span className="size-2.5 rounded-full bg-[#e3e4ec]" />
+                  <span className="size-2.5 rounded-full bg-[#e3e4ec]" />
+                  <span className="size-2.5 rounded-full bg-[#e3e4ec]" />
+                  <span className="ml-3 truncate text-[12px] text-[#4a4d63]">
+                    {template.meta.name}
+                  </span>
+                </div>
+                <PreviewFrame
+                  template={template}
+                  variables={variables}
+                  className="h-[720px] w-full"
+                  title="Desktop preview"
+                />
               </div>
-              <PreviewFrame
-                template={template}
-                variables={variables}
-                className="h-[720px] w-full"
-                title="Desktop preview"
-              />
-            </div>
-          </figure>
-          <figure className="w-[300px] shrink-0">
-            <figcaption className="mb-3 text-[13px] font-medium text-muted">On a phone</figcaption>
-            <div className="overflow-hidden rounded-[44px] bg-ink p-[10px] shadow-paper">
-              <div className="overflow-hidden rounded-[34px] bg-white">
-                {/* Rendered at a real phone width (375px), then scaled to fit the frame. */}
-                <div className="h-[600px] w-[280px] overflow-hidden">
-                  <PreviewFrame
-                    template={template}
-                    variables={variables}
-                    className="h-[800px] w-[375px] origin-top-left scale-[0.7467]"
-                    title="Phone preview"
-                  />
+            </figure>
+            <figure className="w-[300px] shrink-0">
+              <figcaption className="mb-3 text-[13px] font-medium text-muted">
+                On a phone
+              </figcaption>
+              <div className="overflow-hidden rounded-[44px] bg-ink p-[10px] shadow-paper">
+                <div className="overflow-hidden rounded-[34px] bg-white">
+                  {/* Rendered at a real phone width (375px), then scaled to fit the frame. */}
+                  <div className="h-[600px] w-[280px] overflow-hidden">
+                    <PreviewFrame
+                      template={template}
+                      variables={variables}
+                      className="h-[800px] w-[375px] origin-top-left scale-[0.7467]"
+                      title="Phone preview"
+                    />
+                  </div>
                 </div>
               </div>
-            </div>
-          </figure>
+            </figure>
+          </div>
         </div>
         <NextStep
           detail={
@@ -78,7 +80,7 @@ export function ReviewStep() {
 
       <aside
         aria-label="Before you send"
-        className="flex min-h-0 flex-col overflow-y-auto border-l border-line bg-surface px-6 py-6"
+        className="flex max-h-[40vh] min-h-0 flex-col overflow-y-auto border-t border-line bg-surface px-6 py-6 lg:max-h-none lg:border-t-0 lg:border-l"
       >
         <h2 className="font-display text-[22px] font-semibold tracking-tight text-ink">
           Before you send

@@ -35,9 +35,9 @@ import type {
  *   design - content and look on one screen: blocks, block settings, email style, and a
  *            Visual/Code switch for editing the HTML and CSS directly
  *   review - see it as readers will (desktop + phone) with a pre-send checklist
- *   export - save a version and download JSON
+ * Export is not a step: it's a dialog, reachable from the top bar at any time.
  */
-export const STEPS = ['design', 'review', 'export'] as const
+export const STEPS = ['design', 'review'] as const
 export type Step = (typeof STEPS)[number]
 
 /** Design step mode: visual controls, or the HTML/CSS code editors (same screen, same email). */
@@ -61,6 +61,8 @@ interface UiState {
   /** Block that should briefly glow (just added or moved). */
   flashBlockId: string | null
   step: Step
+  /** Export dialog open? */
+  exportOpen: boolean
   designMode: DesignMode
   device: Device
   theme: Theme
@@ -93,6 +95,7 @@ interface Actions {
   moveSelectedBlock: (direction: -1 | 1) => void
   // ui
   setStep: (step: Step) => void
+  setExportOpen: (open: boolean) => void
   setDesignMode: (mode: DesignMode) => void
   setDevice: (device: Device) => void
   setTheme: (theme: Theme) => void
@@ -141,6 +144,7 @@ export const useEditorStore = create<EditorState>()(
         lastSavedAt: null,
         flashBlockId: null,
         step: 'design',
+        exportOpen: false,
         designMode: 'visual',
         device: 'desktop',
         theme: 'light',
@@ -296,6 +300,7 @@ export const useEditorStore = create<EditorState>()(
 
         // ---------- ui ----------
         setStep: (step) => set((s) => void (s.step = step)),
+        setExportOpen: (open) => set((s) => void (s.exportOpen = open)),
         setDesignMode: (mode) => set((s) => void (s.designMode = mode)),
         setDevice: (device) => set((s) => void (s.device = device)),
         setTheme: (theme) => set((s) => void (s.theme = theme)),

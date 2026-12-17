@@ -211,3 +211,12 @@ below. Selecting a block scrolls the panel to the top so its settings are in vie
 needs closing. Small screens keep bottom sheets, where space is too tight for both.
 **Trade-off:** With a block selected, the style controls start lower down; they are one scroll
 away rather than one hidden click away.
+
+## 024 – Export is a dialog, not a step; the next-step bar never scrolls away
+
+**Context:** Feedback: Export as a third step felt like a separate page you had to travel to, and
+on Review the "Continue" bar scrolled up with the previews.
+**Decision:** Two steps (Design, Review). Export is a primary button in the top bar (and ⇧⌘E)
+that opens a dialog with the same options, so it's reachable from anywhere. On Review the
+next-step bar's button becomes "Export" and opens the same dialog. The bar is now a sibling of
+the scrolling area instead of inside it, so it stays in place while the previews scroll.

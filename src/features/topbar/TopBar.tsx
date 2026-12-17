@@ -2,9 +2,9 @@
  * App header, deliberately quiet: template on the left, the journey in the middle,
  * history and theme on the right. Everything else lives in the step that needs it.
  */
-import { Moon, Redo2, Sun, Undo2 } from 'lucide-react'
+import { Download, Moon, Redo2, Sun, Undo2 } from 'lucide-react'
 import { useEffect, useState } from 'react'
-import { IconButton } from '../../components/ui'
+import { Button, IconButton } from '../../components/ui'
 import { redo, undo, useEditorStore, useHistory } from '../../store/editorStore'
 import { StepBar } from '../shell/StepBar'
 import { TemplateSwitcher } from './TemplateSwitcher'
@@ -14,6 +14,7 @@ export function TopBar() {
   const setTheme = useEditorStore((s) => s.setTheme)
   const canUndo = useHistory((h) => h.pastStates.length > 0)
   const canRedo = useHistory((h) => h.futureStates.length > 0)
+  const setExportOpen = useEditorStore((s) => s.setExportOpen)
 
   return (
     <header className="relative z-30 grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-1 border-b border-line bg-surface px-3 py-2 md:h-14 md:grid-cols-[1fr_auto_1fr] md:px-4 md:py-0">
@@ -40,6 +41,15 @@ export function TopBar() {
         >
           {theme === 'dark' ? <Sun className="size-[18px]" /> : <Moon className="size-[18px]" />}
         </IconButton>
+        <span aria-hidden className="mx-1 h-5 w-px bg-line" />
+        <Button
+          variant="primary"
+          onClick={() => setExportOpen(true)}
+          data-tip="Download JSON or copy HTML (⇧⌘E)"
+        >
+          <Download className="size-4" />
+          <span className="hidden sm:inline">Export</span>
+        </Button>
       </div>
     </header>
   )

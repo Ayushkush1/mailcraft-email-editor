@@ -134,7 +134,7 @@ test('6. the live preview updates with every change', async ({ page }) => {
 test('7. exports the edited template as JSON in the original structure', async ({ page }) => {
   await blocks(page).first().click()
   await page.getByLabel('Headline', { exact: true }).fill('Exported headline')
-  await page.getByRole('button', { name: /^Export/ }).click()
+  await page.getByRole('banner').getByRole('button', { name: 'Export' }).click()
   const [download] = await Promise.all([
     page.waitForEvent('download'),
     page.getByRole('button', { name: /Download this template/ }).click(),
