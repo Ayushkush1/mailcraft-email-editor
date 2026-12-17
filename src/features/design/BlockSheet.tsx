@@ -26,12 +26,12 @@ export function BlockSheet({ block, compact = false }: { block: Block; compact?:
 
   return (
     <div className="flex h-full flex-col">
-      <div className="flex items-center gap-3 border-b border-line px-5 py-4">
-        <span className="flex size-10 items-center justify-center rounded-xl bg-accent-soft text-accent">
+      <div className="flex items-center gap-3 border-b border-line px-5 py-3">
+        <span className="flex size-9 items-center justify-center rounded-xl bg-accent-soft text-accent">
           <meta.icon className="size-5" />
         </span>
         <div className="min-w-0 flex-1">
-          <p className="font-display text-[17px] font-semibold tracking-tight text-ink">
+          <p className="font-display text-[16px] font-semibold tracking-tight text-ink">
             {meta.label}
           </p>
           <p className="text-[12px] text-muted">

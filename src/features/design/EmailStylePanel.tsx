@@ -100,8 +100,8 @@ export function EmailStylePanel() {
 
   return (
     <div className="flex h-full flex-col">
-      <div className="flex items-center gap-3 border-b border-line px-5 py-4">
-        <span className="flex size-10 items-center justify-center rounded-xl bg-accent-soft text-accent">
+      <div className="flex items-center gap-3 border-b border-line px-5 py-3">
+        <span className="flex size-9 items-center justify-center rounded-xl bg-accent-soft text-accent">
           <Palette className="size-5" />
         </span>
         <div className="min-w-0 flex-1">
@@ -114,7 +114,7 @@ export function EmailStylePanel() {
         </div>
       </div>
 
-      <div className="rise-in min-h-0 flex-1 space-y-7 overflow-y-auto px-5 py-5">
+      <div className="rise-in min-h-0 flex-1 space-y-5 overflow-y-auto px-5 py-4">
         <Section title="Start from a look">
           <div className="grid grid-cols-5 gap-2">
             {THEMES.map((t) => (
@@ -211,7 +211,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="space-y-3">
       <h3 className="text-[13px] font-semibold text-ink">{title}</h3>
-      <div className="space-y-2.5">{children}</div>
+      <div className="space-y-2">{children}</div>
     </section>
   )
 }

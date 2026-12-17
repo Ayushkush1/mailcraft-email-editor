@@ -65,6 +65,10 @@ interface UiState {
   device: Device
   theme: Theme
   previewVariables: Record<string, string>
+  /** Canvas zoom: 'fit' sizes the whole email to the visible area; a number is a fixed scale. */
+  canvasZoom: 'fit' | number
+  /** The scale that currently fits the email in view (measured by the canvas). */
+  canvasFit: number
 }
 
 interface Actions {
@@ -93,6 +97,8 @@ interface Actions {
   setDevice: (device: Device) => void
   setTheme: (theme: Theme) => void
   setPreviewVariable: (key: string, value: string) => void
+  setCanvasZoom: (zoom: 'fit' | number) => void
+  setCanvasFit: (fit: number) => void
   markSaved: () => void
   clearFlash: () => void
 }
@@ -139,6 +145,8 @@ export const useEditorStore = create<EditorState>()(
         device: 'desktop',
         theme: 'light',
         previewVariables: { firstName: 'Ayush' },
+        canvasZoom: 'fit',
+        canvasFit: 1,
 
         // ---------- templates ----------
         setTemplates: (templates, issues = []) =>
@@ -292,6 +300,8 @@ export const useEditorStore = create<EditorState>()(
         setDevice: (device) => set((s) => void (s.device = device)),
         setTheme: (theme) => set((s) => void (s.theme = theme)),
         setPreviewVariable: (key, value) => set((s) => void (s.previewVariables[key] = value)),
+        setCanvasZoom: (zoom) => set((s) => void (s.canvasZoom = zoom)),
+        setCanvasFit: (fit) => set((s) => void (s.canvasFit = fit)),
         markSaved: () => set((s) => void (s.lastSavedAt = Date.now())),
         clearFlash: () => set((s) => void (s.flashBlockId = null)),
       }

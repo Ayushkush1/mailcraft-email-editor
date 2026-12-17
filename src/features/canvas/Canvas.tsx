@@ -7,7 +7,7 @@
 import { useDroppable } from '@dnd-kit/core'
 import { rectSortingStrategy, SortableContext } from '@dnd-kit/sortable'
 import { Heading1, MousePointerClick, Pilcrow } from 'lucide-react'
-import { Fragment, useMemo, useRef } from 'react'
+import { Fragment, useLayoutEffect, useMemo, useRef } from 'react'
 import { cn } from '../../lib/cn'
 import { scopeCss } from '../../lib/scopeCss'
 import { useIsCompact } from '../../lib/useMediaQuery'
@@ -16,6 +16,7 @@ import { insertBlock } from '../actions'
 import { CANVAS_END_ID, useDragInfo } from '../dnd/EditorDnd'
 import { InsertGap } from './InsertGap'
 import { SelectionRail } from './SelectionRail'
+import { computeFit, ZoomContext } from './zoom'
 import { SortableBlock } from './SortableBlock'
 
 const SCOPE = '.mc-email'
@@ -28,7 +29,33 @@ export function Canvas() {
   const variables = useEditorStore((s) => s.previewVariables)
   const drag = useDragInfo()
   const sheetRef = useRef<HTMLElement>(null)
+  const viewRef = useRef<HTMLDivElement>(null)
+  const layerRef = useRef<HTMLDivElement>(null)
   const compact = useIsCompact()
+  const canvasZoom = useEditorStore((s) => s.canvasZoom)
+  const canvasFit = useEditorStore((s) => s.canvasFit)
+  const setCanvasFit = useEditorStore((s) => s.setCanvasFit)
+  const zoom = compact ? 1 : canvasZoom === 'fit' ? canvasFit : canvasZoom
+
+  // Measure what "fit" means for this screen and this email; re-measure when either changes.
+  // offsetWidth/offsetHeight are the sheet's own (unzoomed) size, so zoom doesn't feed back.
+  useLayoutEffect(() => {
+    const view = viewRef.current
+    const sheet = sheetRef.current
+    if (!view || !sheet) return
+    const measure = () =>
+      setCanvasFit(
+        computeFit(
+          { width: view.clientWidth, height: view.clientHeight },
+          { width: sheet.offsetWidth, height: sheet.offsetHeight },
+        ),
+      )
+    measure()
+    const ro = new ResizeObserver(measure)
+    ro.observe(view)
+    ro.observe(sheet)
+    return () => ro.disconnect()
+  }, [setCanvasFit, template?.id])
 
   const styles = template?.styles ?? ''
   const scoped = useMemo(() => scopeCss(styles, SCOPE), [styles])
@@ -44,62 +71,79 @@ export function Canvas() {
   const idle = drag === null
 
   return (
-    <div className="h-full overflow-y-auto" onClick={() => selectBlock(null)}>
+    <div ref={viewRef} className="h-full overflow-auto" onClick={() => selectBlock(null)}>
       <style>{scoped}</style>
-      <div className="px-3 pt-4 pb-32 md:px-24 md:pt-16 md:pb-40">
+      <div ref={layerRef} className="relative px-3 pt-4 pb-32 md:px-24 md:pt-[60px] md:pb-24">
+        {/* The rail sits outside the zoomed sheet, so its buttons keep their full size. */}
+        {idle && !compact && (
+          <SelectionRail
+            layer={layerRef}
+            sheet={sheetRef}
+            blocks={blocks}
+            selectedId={selectedBlockId}
+          />
+        )}
         {/*
+          CSS zoom (not transform: scale) so the layout and scrollbars follow the zoomed size.
+        */}
+        <ZoomContext.Provider value={zoom}>
+          <div style={{ zoom }} className="transition-[zoom] duration-200 ease-calm">
+            {/*
           Two layers on purpose: the outer <article> is our layout (centred sheet, shadow);
           the inner .mc-email receives the template's `body { … }` rules. If they were one
           element, a template's `body { margin: 0 }` would undo the centring.
         */}
-        <article
-          ref={sheetRef}
-          key={template.id}
-          aria-label={`Email: ${template.meta.name}`}
-          className="paper-in relative mx-auto max-w-[680px] rounded-[20px] shadow-paper ring-1 ring-black/[0.04]"
-        >
-          {idle && !compact && (
-            <SelectionRail container={sheetRef} blocks={blocks} selectedId={selectedBlockId} />
-          )}
-          <div className="mc-email min-h-[520px] rounded-[20px]">
-            <div className="mx-auto max-w-[600px] px-4 py-8 md:px-6 md:py-12">
-              {/* rectSortingStrategy handles the mixed layout: full-width blocks and half-width columns. */}
-              <SortableContext items={ids} strategy={rectSortingStrategy}>
-                <div className="flex flex-wrap">
-                  {blocks.map((block, i) => {
-                    const half = block.type === 'column'
-                    const betweenColumns = half && blocks[i - 1]?.type === 'column'
-                    return (
-                      <Fragment key={block.id}>
-                        {!betweenColumns && (
-                          <InsertGap index={i} dropping={insertAt === i} idle={idle} />
-                        )}
-                        <SortableBlock
-                          block={block}
-                          index={i}
-                          count={blocks.length}
-                          half={half}
-                          selected={block.id === selectedBlockId}
-                          flash={block.id === flashBlockId}
-                          css={styles}
-                          variables={variables}
+            <article
+              ref={sheetRef}
+              key={template.id}
+              aria-label={`Email: ${template.meta.name}`}
+              className="paper-in relative mx-auto max-w-[680px] rounded-[20px] shadow-paper ring-1 ring-black/[0.04]"
+            >
+              <div className="mc-email min-h-[360px] rounded-[20px]">
+                <div className="mx-auto max-w-[600px] px-4 py-8 md:px-6 md:py-10">
+                  {/* rectSortingStrategy handles the mixed layout: full-width blocks and half-width columns. */}
+                  <SortableContext items={ids} strategy={rectSortingStrategy}>
+                    <div className="flex flex-wrap">
+                      {blocks.map((block, i) => {
+                        const half = block.type === 'column'
+                        const betweenColumns = half && blocks[i - 1]?.type === 'column'
+                        return (
+                          <Fragment key={block.id}>
+                            {!betweenColumns && (
+                              <InsertGap index={i} dropping={insertAt === i} idle={idle} />
+                            )}
+                            <SortableBlock
+                              block={block}
+                              index={i}
+                              count={blocks.length}
+                              half={half}
+                              selected={block.id === selectedBlockId}
+                              flash={block.id === flashBlockId}
+                              css={styles}
+                              variables={variables}
+                            />
+                          </Fragment>
+                        )
+                      })}
+                      {blocks.length > 0 && (
+                        <InsertGap
+                          index={blocks.length}
+                          dropping={insertAt === blocks.length}
+                          idle={idle}
                         />
-                      </Fragment>
-                    )
-                  })}
-                  {blocks.length > 0 && (
-                    <InsertGap
-                      index={blocks.length}
-                      dropping={insertAt === blocks.length}
-                      idle={idle}
-                    />
+                      )}
+                    </div>
+                  </SortableContext>
+                  {blocks.length === 0 ? (
+                    <EmptyPaper active={insertAt !== null} />
+                  ) : (
+                    <EndDropZone />
                   )}
                 </div>
-              </SortableContext>
-              {blocks.length === 0 ? <EmptyPaper active={insertAt !== null} /> : <EndDropZone />}
-            </div>
+              </div>
+            </article>
           </div>
-        </article>
+        </ZoomContext.Provider>
       </div>
     </div>
   )

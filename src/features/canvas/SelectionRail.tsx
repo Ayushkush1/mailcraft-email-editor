@@ -11,38 +11,46 @@ import { deleteBlockWithUndo } from '../actions'
 import { BLOCK_META } from '../blocks/blockMeta'
 
 export function SelectionRail({
-  container,
+  layer,
+  sheet,
   blocks,
   selectedId,
 }: {
-  container: RefObject<HTMLElement | null>
+  /** Positioned, unzoomed element the rail is placed in. */
+  layer: RefObject<HTMLElement | null>
+  /** The (possibly zoomed) email sheet; the rail sits just right of it. */
+  sheet: RefObject<HTMLElement | null>
   blocks: Block[]
   selectedId: string | null
 }) {
   const moveBlock = useEditorStore((s) => s.moveBlock)
   const duplicateBlock = useEditorStore((s) => s.duplicateBlock)
-  const [top, setTop] = useState<number | null>(null)
+  const [pos, setPos] = useState<{ top: number; left: number } | null>(null)
   const index = blocks.findIndex((b) => b.id === selectedId)
   const block = blocks[index]
 
   // Measure where the selected block sits inside the sheet; re-measure when layout changes.
+  // Screen rects already include the zoom, and the layer isn't zoomed, so no correction needed.
   useLayoutEffect(() => {
-    const root = container.current
-    if (!root || !selectedId) return setTop(null)
+    const root = layer.current
+    const paper = sheet.current
+    if (!root || !paper || !selectedId) return setPos(null)
     const measure = () => {
-      const el = root.querySelector<HTMLElement>(`[data-block-id="${selectedId}"]`)
-      if (!el) return setTop(null)
+      const el = paper.querySelector<HTMLElement>(`[data-block-id="${selectedId}"]`)
+      if (!el) return setPos(null)
       const r = el.getBoundingClientRect()
-      const c = root.getBoundingClientRect()
-      setTop(r.top - c.top)
+      const l = root.getBoundingClientRect()
+      const p = paper.getBoundingClientRect()
+      setPos({ top: r.top - l.top, left: p.right - l.left + 16 })
     }
     measure()
     const ro = new ResizeObserver(measure)
+    ro.observe(paper)
     ro.observe(root)
     return () => ro.disconnect()
-  }, [container, selectedId, blocks])
+  }, [layer, sheet, selectedId, blocks])
 
-  if (!block || top === null) return null
+  if (!block || pos === null) return null
   const meta = BLOCK_META[block.type]
 
   return (
@@ -50,8 +58,8 @@ export function SelectionRail({
       role="toolbar"
       aria-label={`${meta.label} actions`}
       onClick={(e) => e.stopPropagation()}
-      style={{ top }}
-      className="rise-in absolute -right-[68px] z-30 flex w-12 flex-col items-center gap-1 rounded-2xl border border-line bg-surface p-1.5 font-sans shadow-float transition-[top] duration-300 ease-calm"
+      style={{ top: pos.top, left: pos.left }}
+      className="rise-in absolute z-30 flex w-12 flex-col items-center gap-1 rounded-2xl border border-line bg-surface p-1.5 font-sans shadow-float transition-[top,left] duration-300 ease-calm"
     >
       <span
         className="mb-1 flex size-9 items-center justify-center rounded-xl bg-accent-soft text-accent"

@@ -179,3 +179,24 @@ that one declaration and leaves the rest of the stylesheet untouched. Controls, 
 canvas and preview therefore always agree. Tested in cssEdit.test.ts.
 **Trade-off:** Controls target the class names the blocks use (body, h1, p, a.button). Styles
 written for other selectors are edited in Code mode.
+
+## 021 – Canvas zoom with "Fit" as the default
+
+**Context:** On a laptop with display scaling (e.g. 1536×700 CSS px) the email ran below the
+fold and the block dock was cut off.
+**Decision:** The canvas opens at "Fit": the largest zoom (40–100%) at which the whole sheet is
+visible, recalculated with a ResizeObserver when the window or the email changes. Zoom in/out
+in steps (⌘+ / ⌘− / ⌘0 for Fit). Implemented with the CSS `zoom` property, not
+`transform: scale`, so layout and scrollbars follow the zoomed size. dnd-kit reports movement
+in screen pixels, so sortable translates are divided by the zoom; the selection rail lives
+outside the zoomed element so its buttons stay full size. The UI was also tightened (56px top
+bar, smaller dock tiles, denser style panel) so everything fits on ~650px-tall screens.
+**Trade-off:** Very long emails stop at 40% and scroll, to keep text legible.
+
+## 022 – Small screens get their own layout, and accessibility is tested
+
+**Decision:** Below 768px the Design step becomes one column: the email full width, an action
+bar (Add, Style, Code) and bottom sheets. Review stacks; the top bar wraps to two rows.
+Accessibility: axe-core scan in both themes on every step (end-to-end tests), fields use a
+real `<label for>` with hints linked by `aria-describedby`, step buttons announce
+"Review, step 2 of 3", contrast raised to AA for small text.

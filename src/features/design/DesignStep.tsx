@@ -24,6 +24,7 @@ import {
 import { insertBlock } from '../actions'
 import { BLOCK_META, PALETTE } from '../blocks/blockMeta'
 import { Canvas } from '../canvas/Canvas'
+import { ZoomControls } from '../canvas/ZoomControls'
 import { NextStep } from '../shell/NextStep'
 import { BlockSheet } from './BlockSheet'
 import { CodePanel } from './CodePanel'
@@ -38,7 +39,7 @@ function ModeSwitch() {
   const mode = useEditorStore((s) => s.designMode)
   const setMode = useEditorStore((s) => s.setDesignMode)
   return (
-    <div className="absolute top-4 left-1/2 z-20 -translate-x-1/2 rounded-2xl bg-surface/80 shadow-float backdrop-blur-md">
+    <div className="absolute top-3 left-1/2 z-20 -translate-x-1/2 rounded-2xl bg-surface/80 shadow-float backdrop-blur-md">
       <Segmented<DesignMode>
         label="Editing mode"
         value={mode}
@@ -63,13 +64,14 @@ function WideDesign() {
         'grid h-full min-h-0 transition-[grid-template-columns] duration-300 ease-calm',
         code
           ? 'grid-cols-[0px_1fr_minmax(420px,48%)]'
-          : 'grid-cols-[88px_1fr_340px] xl:grid-cols-[96px_1fr_380px]',
+          : 'grid-cols-[80px_1fr_320px] xl:grid-cols-[84px_1fr_360px]',
       )}
     >
       <div className="min-h-0 overflow-hidden">{!code && <Dock />}</div>
 
       <div className="relative min-h-0 min-w-0 bg-desk">
         <ModeSwitch />
+        <ZoomControls />
         <Canvas />
         {!selected && count > 0 && (
           <NextStep

@@ -7,6 +7,7 @@
 import { useEffect } from 'react'
 import { redo, STEPS, undo, useEditorStore } from '../store/editorStore'
 import { deleteBlockWithUndo, saveVersion } from './actions'
+import { zoomIn, zoomOut, zoomToFit } from './canvas/zoom'
 
 function isTyping(target: EventTarget | null): boolean {
   const el = target as HTMLElement | null
@@ -31,6 +32,18 @@ export function useShortcuts(): void {
         e.preventDefault()
         const step = STEPS[Number(key) - 1]
         if (step) s.setStep(step)
+        return
+      }
+      // Canvas zoom on the Design step (instead of zooming the whole browser page).
+      if (
+        mod &&
+        s.step === 'design' &&
+        (key === '=' || key === '+' || key === '-' || key === '0')
+      ) {
+        e.preventDefault()
+        if (key === '-') zoomOut()
+        else if (key === '0') zoomToFit()
+        else zoomIn()
         return
       }
       if (inCode) return

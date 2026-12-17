@@ -16,7 +16,7 @@ export function TopBar() {
   const canRedo = useHistory((h) => h.futureStates.length > 0)
 
   return (
-    <header className="relative z-30 grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-1 border-b border-line bg-surface px-3 py-2 md:h-16 md:grid-cols-[1fr_auto_1fr] md:px-4 md:py-0">
+    <header className="relative z-30 grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-1 border-b border-line bg-surface px-3 py-2 md:h-14 md:grid-cols-[1fr_auto_1fr] md:px-4 md:py-0">
       <div className="flex min-w-0 items-center gap-3">
         <Logo />
         <TemplateSwitcher />

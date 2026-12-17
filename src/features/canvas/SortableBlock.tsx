@@ -10,6 +10,7 @@ import { cn } from '../../lib/cn'
 import { useEditorStore } from '../../store/editorStore'
 import { BLOCK_META } from '../blocks/blockMeta'
 import { BlockView } from './BlockView'
+import { useCanvasZoom } from './zoom'
 
 interface Props {
   block: Block
@@ -40,6 +41,10 @@ export const SortableBlock = memo(function SortableBlock({
   const updateBlockProps = useEditorStore((s) => s.updateBlockProps)
   const clearFlash = useEditorStore((s) => s.clearFlash)
   const elRef = useRef<HTMLDivElement | null>(null)
+  // dnd-kit measures movement in screen pixels; inside a zoomed sheet a CSS pixel is `zoom`
+  // screen pixels, so the translate is divided by the zoom to keep the block under the pointer.
+  const zoom = useCanvasZoom()
+  const t = transform ? { ...transform, x: transform.x / zoom, y: transform.y / zoom } : null
   const meta = BLOCK_META[block.type]
 
   useEffect(() => {
@@ -74,7 +79,7 @@ export const SortableBlock = memo(function SortableBlock({
         setNodeRef(node)
         elRef.current = node
       }}
-      style={{ transform: CSS.Translate.toString(transform), transition }}
+      style={{ transform: CSS.Translate.toString(t), transition }}
       onClick={onClick}
       data-block-id={block.id}
       aria-label={`${meta.label}, block ${index + 1} of ${count}`}
