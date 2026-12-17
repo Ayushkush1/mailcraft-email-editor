@@ -168,3 +168,48 @@ describe('new template', () => {
     expect(again.templates[0]?.blocks.length).toBe(t.blocks.length)
   })
 })
+
+describe('pre-send checks', () => {
+  it('flags local images, missing links and missing alt text', async () => {
+    const { runChecks } = await import('./checks')
+    const t = parseTemplates(sample).templates.find((x) =>
+      x.blocks.some((b) => b.type === 'image'),
+    )!
+    const findings = runChecks(t, { firstName: 'A' })
+    expect(findings.some((f) => f.title === 'Image is on a local server')).toBe(true)
+    expect(findings.some((f) => f.title === 'Image has no description')).toBe(true)
+    expect(findings[0]?.severity).toBe('warning') // warnings sort first
+  })
+
+  it('reports placeholders without a sample value', async () => {
+    const { runChecks } = await import('./checks')
+    const t = createTemplate({
+      name: 'x',
+      description: '',
+      category: '',
+      tags: [],
+      starter: 'newsletter',
+    })
+    expect(runChecks(t, {}).some((f) => f.id === 'var:firstName')).toBe(true)
+    expect(runChecks(t, { firstName: 'A' }).some((f) => f.id === 'var:firstName')).toBe(false)
+  })
+
+  it('counts HTML that did not match a block', async () => {
+    const { parseHtmlBlocks } = await import('./htmlToBlocks')
+    expect(
+      parseHtmlBlocks('<h1>a</h1><section>x</section><div data-block="rawHtml">y</div>').unmatched,
+    ).toBe(1)
+  })
+})
+
+describe('CSS tidy-up', () => {
+  it('spreads one-line CSS over lines without changing the rules', async () => {
+    const { formatCss } = await import('../lib/formatCss')
+    const css = 'h1{color:red;margin:0} p{font-size:16px}'
+    const out = formatCss(css)
+    expect(out).toBe('h1 {\n  color:red;\n  margin:0;\n}\n\np {\n  font-size:16px;\n}')
+    const strip = (x: string) => x.replace(/[\s;]/g, '')
+    expect(strip(out)).toBe(strip(css))
+    expect(formatCss(out)).toBe(out) // already multi-line: left alone
+  })
+})

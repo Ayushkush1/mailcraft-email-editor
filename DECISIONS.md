@@ -115,3 +115,51 @@ same `parseTemplates` validation as an imported file. ⌘S / Export "commit" a v
 `version`, set `updatedAt`) only for templates edited since the last save.
 **Rejected:** IndexedDB (overkill for small JSON).
 **Trade-off:** ~5 MB storage limit; large data-URL images could hit it (handled silently).
+
+## 014 – A guided four-step flow instead of an all-tools-at-once editor
+
+**Context:** Feedback: the first UI looked like every other editor and showed too much at once.
+**Decision:** Write → Style → Review → Export. Each step shows only its tools; a "next step"
+bar at the bottom always says what to do next. Steps are free to jump between (⌘1–4).
+**Rejected:** Three fixed panels (palette | canvas | inspector) visible all the time.
+**Trade-off:** Power users switch steps to reach code; shortcuts keep that fast.
+
+## 015 – Contextual UI: tools appear where and when they're needed
+
+**Decision:** Slim block dock (drag or click). A "+" between blocks opens a block picker, so
+adding never requires dragging. Block settings slide in only when a block is selected.
+Move/copy/remove sit in a rail just outside the email so they never cover content.
+Double-click edits text in place.
+**Trade-off:** Discoverability of hidden controls is handled by hover cues, tooltips and the
+empty state's suggestions.
+
+## 016 – Inline editing with an uncontrolled contentEditable
+
+**Context:** Re-rendering a contentEditable while typing resets the caret.
+**Decision:** On double-click we render a `contentEditable="plaintext-only"` span, set its
+text once, and only read from it. Each keystroke still updates the store (grouped into one undo
+step), so inspector, preview and code follow live. Plain text only: no HTML can be typed in.
+**Trade-off:** No bold/italic formatting inside text blocks (the JSON stores plain text anyway).
+
+## 017 – Code editor sync: single writer, derived value
+
+**Decision:** CSS is edited directly (1:1 with `styles`). HTML is derived from blocks; while the
+HTML editor has focus it shows the user's draft and is the only writer (parsed back into
+blocks 300 ms after a pause). Unfocused, it shows the HTML derived from the blocks, computed
+during render rather than copied in an effect. Unmatched markup becomes Raw HTML blocks,
+and the footer says how many.
+**Rejected:** Two-way binding with effects (feedback loops, cursor jumps).
+
+## 018 – Pre-send checks as a pure function
+
+**Decision:** `core/checks.ts` turns a template into findings (local-only images, missing
+links, empty text, missing alt text, removed unsafe HTML, placeholders without sample values).
+Each finding links to its block. Pure, so it is unit-tested without a browser.
+
+## 019 – Visual identity: ink on paper
+
+**Decision:** Fog-blue desk, white paper, indigo ink, one violet accent for actions, stamp-amber
+only for personalisation. Bricolage Grotesque for headings, Figtree for UI, JetBrains Mono only
+in code. One orchestrated motion (the sheet settling onto the desk); everything else responds
+to the user. Light and dark themes from the same tokens; reduced motion respected.
+**Rejected:** The first draft's cream + sage palette (reads as a generic AI-generated look).

@@ -1,18 +1,20 @@
 /**
- * Centre panel: the email being edited, rendered on a "desk" surface.
+ * The email being written, as a sheet of paper on the desk.
  *
- * The template's CSS is scoped to `.mc-email` (see lib/scopeCss.ts) so it styles the email
- * but not the editor around it.
+ * The template's CSS is scoped to `.mc-email` (lib/scopeCss.ts), so it styles the email and
+ * nothing else. Between blocks sit InsertGaps: drop targets during a drag, "+" buttons otherwise.
  */
 import { useDroppable } from '@dnd-kit/core'
-import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable'
-import { MousePointerClick, Sparkles } from 'lucide-react'
-import { Fragment, useMemo } from 'react'
+import { rectSortingStrategy, SortableContext } from '@dnd-kit/sortable'
+import { Heading1, MousePointerClick, Pilcrow } from 'lucide-react'
+import { Fragment, useMemo, useRef } from 'react'
 import { cn } from '../../lib/cn'
 import { scopeCss } from '../../lib/scopeCss'
 import { selectActiveTemplate, useEditorStore } from '../../store/editorStore'
-import { addBlockNearSelection } from '../actions'
+import { insertBlock } from '../actions'
 import { CANVAS_END_ID, useDragInfo } from '../dnd/EditorDnd'
+import { InsertGap } from './InsertGap'
+import { SelectionRail } from './SelectionRail'
 import { SortableBlock } from './SortableBlock'
 
 const SCOPE = '.mc-email'
@@ -22,108 +24,145 @@ export function Canvas() {
   const selectedBlockId = useEditorStore((s) => s.selectedBlockId)
   const flashBlockId = useEditorStore((s) => s.flashBlockId)
   const selectBlock = useEditorStore((s) => s.selectBlock)
-  const device = useEditorStore((s) => s.device)
   const variables = useEditorStore((s) => s.previewVariables)
   const drag = useDragInfo()
+  const sheetRef = useRef<HTMLElement>(null)
 
   const styles = template?.styles ?? ''
   const scoped = useMemo(() => scopeCss(styles, SCOPE), [styles])
   const ids = useMemo(() => template?.blocks.map((b) => b.id) ?? [], [template?.blocks])
 
   if (!template)
-    return <div className="grid h-full place-items-center text-muted">No template selected</div>
+    return (
+      <div className="grid h-full place-items-center text-muted">Choose a template to start</div>
+    )
 
   const insertAt = drag?.kind === 'palette' ? drag.insertIndex : null
   const blocks = template.blocks
+  const idle = drag === null
 
   return (
-    <div className="h-full overflow-y-auto bg-desk" onClick={() => selectBlock(null)}>
+    <div className="h-full overflow-y-auto" onClick={() => selectBlock(null)}>
       <style>{scoped}</style>
-      <div className="px-6 pt-14 pb-24 md:px-10">
-        <div
+      <div className="px-24 pt-16 pb-40">
+        {/*
+          Two layers on purpose: the outer <article> is our layout (centred sheet, shadow);
+          the inner .mc-email receives the template's `body { … }` rules. If they were one
+          element, a template's `body { margin: 0 }` would undo the centring.
+        */}
+        <article
+          ref={sheetRef}
           key={template.id}
-          className={cn(
-            'mc-email rise-in mx-auto overflow-visible rounded-xl shadow-[0_1px_2px_rgb(0_0_0/0.06),0_8px_30px_-12px_rgb(0_0_0/0.12)] ring-1 ring-black/5 transition-[max-width] duration-300 ease-calm',
-            device === 'mobile' ? 'max-w-[375px]' : 'max-w-[680px]',
-          )}
+          aria-label={`Email: ${template.meta.name}`}
+          className="paper-in relative mx-auto max-w-[680px] rounded-[20px] shadow-paper ring-1 ring-black/[0.04]"
         >
-          <div className="mx-auto max-w-[600px] px-5 py-8">
-            <SortableContext items={ids} strategy={verticalListSortingStrategy}>
-              <div className="flex flex-col gap-3">
-                {blocks.map((block, i) => (
-                  <Fragment key={block.id}>
-                    {insertAt === i && <DropLine />}
-                    <SortableBlock
-                      block={block}
-                      index={i}
-                      count={blocks.length}
-                      selected={block.id === selectedBlockId}
-                      flash={block.id === flashBlockId}
-                      css={styles}
-                      variables={variables}
+          {idle && (
+            <SelectionRail container={sheetRef} blocks={blocks} selectedId={selectedBlockId} />
+          )}
+          <div className="mc-email min-h-[520px] rounded-[20px]">
+            <div className="mx-auto max-w-[600px] px-6 py-12">
+              {/* rectSortingStrategy handles the mixed layout: full-width blocks and half-width columns. */}
+              <SortableContext items={ids} strategy={rectSortingStrategy}>
+                <div className="flex flex-wrap">
+                  {blocks.map((block, i) => {
+                    const half = block.type === 'column'
+                    const betweenColumns = half && blocks[i - 1]?.type === 'column'
+                    return (
+                      <Fragment key={block.id}>
+                        {!betweenColumns && (
+                          <InsertGap index={i} dropping={insertAt === i} idle={idle} />
+                        )}
+                        <SortableBlock
+                          block={block}
+                          index={i}
+                          count={blocks.length}
+                          half={half}
+                          selected={block.id === selectedBlockId}
+                          flash={block.id === flashBlockId}
+                          css={styles}
+                          variables={variables}
+                        />
+                      </Fragment>
+                    )
+                  })}
+                  {blocks.length > 0 && (
+                    <InsertGap
+                      index={blocks.length}
+                      dropping={insertAt === blocks.length}
+                      idle={idle}
                     />
-                  </Fragment>
-                ))}
-                {insertAt === blocks.length && blocks.length > 0 && <DropLine />}
-              </div>
-            </SortableContext>
-            {blocks.length === 0 ? <EmptyCanvas active={insertAt !== null} /> : <EndDropZone />}
+                  )}
+                </div>
+              </SortableContext>
+              {blocks.length === 0 ? <EmptyPaper active={insertAt !== null} /> : <EndDropZone />}
+            </div>
           </div>
-        </div>
+        </article>
       </div>
     </div>
   )
 }
 
-/** The sage line that shows where a palette block will land. */
-function DropLine() {
-  return (
-    <div aria-hidden className="relative -my-1.5 h-0">
-      <div className="absolute inset-x-0 top-1/2 h-0.5 -translate-y-1/2 rounded-full bg-accent shadow-[0_0_0_3px_color-mix(in_srgb,var(--accent)_20%,transparent)]" />
-      <div className="absolute top-1/2 -left-1 size-2 -translate-y-1/2 rounded-full bg-accent" />
-      <div className="absolute top-1/2 -right-1 size-2 -translate-y-1/2 rounded-full bg-accent" />
-    </div>
-  )
-}
-
-/** Invisible target below the last block, so you can drop "at the end". */
+/** Invisible target under the last block, so "drop at the end" is easy to hit. */
 function EndDropZone() {
-  const { setNodeRef, isOver } = useDroppable({ id: CANVAS_END_ID })
-  return (
-    <div
-      ref={setNodeRef}
-      className={cn('mt-3 h-16 rounded-lg transition-colors', isOver && 'bg-accent/5')}
-    />
-  )
+  const { setNodeRef } = useDroppable({ id: CANVAS_END_ID })
+  return <div ref={setNodeRef} className="h-14" />
 }
 
-function EmptyCanvas({ active }: { active: boolean }) {
+/** A blank page is an invitation: one obvious first move, two quick starts. */
+function EmptyPaper({ active }: { active: boolean }) {
   const { setNodeRef, isOver } = useDroppable({ id: CANVAS_END_ID })
   return (
     <div
       ref={setNodeRef}
       className={cn(
-        'flex min-h-72 flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed px-6 text-center font-sans transition-all duration-200 ease-calm',
-        isOver || active ? 'border-[#4f7a6a] bg-[#4f7a6a0d]' : 'border-[#d9d5cd]',
+        'flex min-h-[340px] flex-col items-center justify-center rounded-2xl border-2 border-dashed px-8 text-center font-sans transition-all duration-200 ease-calm',
+        isOver || active ? 'border-[var(--accent)] bg-[var(--accent-soft)]' : 'border-[#d5d8e6]',
       )}
     >
-      <span className="flex size-11 items-center justify-center rounded-full bg-[#e6efea] text-[#4f7a6a]">
-        <Sparkles className="size-5" />
-      </span>
-      <p className="text-[15px] font-medium text-[#1f1e1c]">Start with a block</p>
-      <p className="max-w-64 text-[13px] leading-relaxed text-[#8a8780]">
-        Drag one in from the left, or start with a headline.
+      <MousePointerClick className="size-7 text-[#5146e5]" strokeWidth={1.6} />
+      <p className="mt-4 font-display text-[22px] font-semibold tracking-tight text-[#1d1f33]">
+        A blank page
       </p>
-      <button
-        type="button"
-        onClick={(e) => {
-          e.stopPropagation()
-          addBlockNearSelection('header')
-        }}
-        className="mt-1 inline-flex h-8 items-center gap-1.5 rounded-lg bg-[#4f7a6a] px-3 text-[13px] font-medium text-white transition hover:brightness-110"
-      >
-        <MousePointerClick className="size-3.5" /> Add a header
-      </button>
+      <p className="mt-1.5 max-w-72 text-[14px] leading-relaxed text-[#6e7290]">
+        Drag a block here from the left, or begin with one of these.
+      </p>
+      <div className="mt-5 flex gap-2">
+        <StartButton
+          onClick={() => insertBlock('header')}
+          icon={<Heading1 className="size-4" />}
+          label="Add a headline"
+        />
+        <StartButton
+          onClick={() => insertBlock('paragraph')}
+          icon={<Pilcrow className="size-4" />}
+          label="Add text"
+        />
+      </div>
     </div>
+  )
+}
+
+function StartButton({
+  onClick,
+  icon,
+  label,
+}: {
+  onClick: () => void
+  icon: React.ReactNode
+  label: string
+}) {
+  return (
+    <button
+      type="button"
+      onClick={(e) => {
+        e.stopPropagation()
+        onClick()
+      }}
+      className="inline-flex h-10 items-center gap-2 rounded-xl bg-[#5146e5] px-4 text-[14px] font-semibold text-white shadow-[0_8px_20px_-10px_#5146e5] transition hover:brightness-110"
+    >
+      {icon}
+      {label}
+    </button>
   )
 }

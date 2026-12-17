@@ -9,27 +9,35 @@ import { ImageOff } from 'lucide-react'
 import { Fragment, memo, useState, type ReactNode } from 'react'
 import { sanitizeHtml } from '../../core/sanitize'
 import { assertNever, type Block, type ImageBlock } from '../../core/types'
+import { EditableText } from './EditableText'
 import { RawHtmlFrame } from './RawHtmlFrame'
 
 interface Props {
   block: Block
   css: string
   variables: Record<string, string>
+  /** Called with new text when the user edits inline (header, paragraph, column, button label). */
+  onText: (text: string) => void
 }
 
-export const BlockView = memo(function BlockView({ block, css, variables }: Props) {
+export const BlockView = memo(function BlockView({ block, css, variables, onText }: Props) {
+  const editable = (text: string, multiline: boolean) => (
+    <EditableText value={text} onChange={onText} multiline={multiline}>
+      {richText(text, variables)}
+    </EditableText>
+  )
   switch (block.type) {
     case 'header':
-      return <h1>{richText(block.props.text, variables)}</h1>
+      return <h1>{editable(block.props.text, false)}</h1>
     case 'paragraph':
-      return <p>{richText(block.props.text, variables)}</p>
+      return <p>{editable(block.props.text, true)}</p>
     case 'image':
       return <CanvasImage block={block} />
     case 'button':
       return (
         <div style={{ textAlign: 'center' }}>
           <a className="button" href={block.props.url || '#'} tabIndex={-1}>
-            {richText(block.props.label, variables)}
+            {editable(block.props.label, false)}
           </a>
         </div>
       )
@@ -46,7 +54,7 @@ export const BlockView = memo(function BlockView({ block, css, variables }: Prop
           <tbody>
             <tr>
               <td className="column" style={{ width: '100%' }}>
-                {richText(block.props.text, variables)}
+                {editable(block.props.text, true)}
               </td>
             </tr>
           </tbody>
@@ -112,7 +120,7 @@ function CanvasImage({ block }: { block: ImageBlock }) {
           {src ? 'This image can’t be loaded' : 'No image yet'}
         </span>
         {src && <span className="max-w-full truncate text-xs">{src}</span>}
-        <span className="text-xs">Select the block to set a new image URL.</span>
+        <span className="text-xs">Select this block to set a new image.</span>
       </div>
     )
   }

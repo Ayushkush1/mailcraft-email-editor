@@ -50,7 +50,8 @@ export const RawHtmlFrame = memo(function RawHtmlFrame({
       title="Custom HTML block"
       sandbox="allow-same-origin"
       srcDoc={srcDoc}
-      style={{ height }}
+      // Same colour scheme as the email inside, so the browser keeps the frame transparent in dark mode.
+      style={{ height, colorScheme: 'light' }}
       className="pointer-events-none block w-full border-0 bg-transparent transition-[height] duration-200"
     />
   )

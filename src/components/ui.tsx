@@ -3,6 +3,8 @@
  * they exist so every button, field and segmented control looks and behaves the same.
  */
 import {
+  useEffect,
+  useRef,
   forwardRef,
   type ButtonHTMLAttributes,
   type InputHTMLAttributes,
@@ -34,9 +36,9 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       ref={ref}
       type={type}
       className={cn(
-        'inline-flex items-center justify-center gap-1.5 rounded-lg font-medium transition-all duration-150 ease-calm',
+        'inline-flex items-center justify-center gap-1.5 rounded-xl font-semibold transition-all duration-150 ease-calm',
         'disabled:pointer-events-none disabled:opacity-40',
-        size === 'sm' ? 'h-7 px-2.5 text-xs' : 'h-8 px-3 text-[13px]',
+        size === 'sm' ? 'h-8 px-3 text-[13px]' : 'h-9 px-3.5 text-[14px]',
         VARIANTS[variant],
         className,
       )}
@@ -64,7 +66,7 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(functio
       data-tip={label}
       aria-pressed={active}
       className={cn(
-        'inline-flex size-8 shrink-0 items-center justify-center rounded-lg transition-colors duration-150',
+        'inline-flex size-9 shrink-0 items-center justify-center rounded-xl transition-colors duration-150',
         'disabled:pointer-events-none disabled:opacity-35',
         tone === 'danger'
           ? 'text-muted hover:bg-danger-soft hover:text-danger'
@@ -93,7 +95,7 @@ export function Segmented<T extends string>({
     <div
       role="radiogroup"
       aria-label={label}
-      className="flex rounded-lg bg-bg p-0.5 ring-1 ring-line"
+      className="flex rounded-xl bg-surface-2 p-1 ring-1 ring-line"
     >
       {options.map((o) => (
         <button
@@ -103,7 +105,7 @@ export function Segmented<T extends string>({
           aria-checked={value === o.value}
           onClick={() => onChange(o.value)}
           className={cn(
-            'flex h-7 items-center gap-1.5 rounded-md px-2.5 text-xs font-medium transition-all duration-150',
+            'flex h-7 items-center gap-1.5 rounded-lg px-3 text-[13px] font-medium transition-all duration-150',
             value === o.value
               ? 'bg-surface text-ink shadow-sm ring-1 ring-line'
               : 'text-muted hover:text-ink',
@@ -128,22 +130,20 @@ export function Field({
 }) {
   return (
     <label className="block space-y-1.5">
-      <span className="block text-[11px] font-medium tracking-wide text-muted uppercase">
-        {label}
-      </span>
+      <span className="block text-[13px] font-semibold text-ink-2">{label}</span>
       {children}
-      {hint && <span className="block text-[11px] leading-relaxed text-muted">{hint}</span>}
+      {hint && <span className="block text-xs leading-relaxed text-muted">{hint}</span>}
     </label>
   )
 }
 
 const inputBase =
-  'w-full rounded-lg border border-line bg-surface px-3 text-[13px] text-ink placeholder:text-muted/70 ' +
-  'transition-colors duration-150 hover:border-line-strong focus:border-accent focus:outline-none focus:ring-3 focus:ring-accent/15'
+  'w-full rounded-xl border border-line bg-surface px-3.5 text-[14px] text-ink placeholder:text-muted/70 ' +
+  'transition-[border-color,box-shadow] duration-150 hover:border-line-strong focus:border-accent focus:outline-none focus:ring-4 focus:ring-accent/12'
 
 export const TextInput = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputElement>>(
   function TextInput({ className, ...rest }, ref) {
-    return <input ref={ref} className={cn(inputBase, 'h-9', className)} {...rest} />
+    return <input ref={ref} className={cn(inputBase, 'h-10', className)} {...rest} />
   },
 )
 
@@ -163,9 +163,7 @@ export const TextArea = forwardRef<
 export function PanelTitle({ children, action }: { children: ReactNode; action?: ReactNode }) {
   return (
     <div className="flex h-10 items-center justify-between">
-      <h2 className="text-[11px] font-semibold tracking-[0.06em] text-muted uppercase">
-        {children}
-      </h2>
+      <h2 className="text-[13px] font-semibold text-ink">{children}</h2>
       {action}
     </div>
   )
@@ -173,8 +171,60 @@ export function PanelTitle({ children, action }: { children: ReactNode; action?:
 
 export function Kbd({ children }: { children: ReactNode }) {
   return (
-    <kbd className="rounded border border-line bg-surface-2 px-1.5 py-0.5 font-mono text-[10px] text-muted">
+    <kbd className="inline-flex min-w-6 justify-center rounded-md border border-b-2 border-line bg-surface px-1.5 py-0.5 text-[11px] font-semibold text-ink-2">
       {children}
     </kbd>
+  )
+}
+
+/**
+ * Modal dialog built on the native <dialog> element: focus trapping, Escape to close and the
+ * backdrop come from the browser, so we don't re-implement accessibility.
+ */
+export function Dialog({
+  open,
+  onClose,
+  title,
+  description,
+  children,
+  width = 'max-w-2xl',
+}: {
+  open: boolean
+  onClose: () => void
+  title: string
+  description?: string
+  children: ReactNode
+  width?: string
+}) {
+  const ref = useRef<HTMLDialogElement>(null)
+  useEffect(() => {
+    const d = ref.current
+    if (!d) return
+    if (open && !d.open) d.showModal()
+    if (!open && d.open) d.close()
+  }, [open])
+  return (
+    <dialog
+      ref={ref}
+      onClose={onClose}
+      onClick={(e) => {
+        if (e.target === ref.current) onClose() // click on backdrop
+      }}
+      className={cn(
+        'm-auto w-[calc(100%-2rem)] rounded-3xl border border-line bg-surface p-0 text-ink shadow-float',
+        'backdrop:bg-[rgb(20_21_31/0.38)] backdrop:backdrop-blur-[3px] open:animate-[dialog-in_260ms_var(--ease-calm)]',
+        width,
+      )}
+    >
+      {open && (
+        <div className="p-7">
+          <h2 className="font-display text-[22px] font-semibold tracking-tight text-ink">
+            {title}
+          </h2>
+          {description && <p className="mt-1 text-[14px] text-muted">{description}</p>}
+          <div className="mt-6">{children}</div>
+        </div>
+      )}
+    </dialog>
   )
 }

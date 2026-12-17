@@ -5,7 +5,7 @@
  * inspector edits consistently.
  */
 import { useEffect } from 'react'
-import { redo, undo, useEditorStore } from '../store/editorStore'
+import { redo, STEPS, undo, useEditorStore } from '../store/editorStore'
 import { deleteBlockWithUndo, saveVersion } from './actions'
 
 function isTyping(target: EventTarget | null): boolean {
@@ -25,6 +25,15 @@ export function useShortcuts(): void {
       const key = e.key.toLowerCase()
       const s = useEditorStore.getState()
 
+      // Inside the code editor, CodeMirror's own undo applies (its changes flow to the store).
+      const inCode = !!(e.target as HTMLElement | null)?.closest?.('.cm-editor')
+      if (mod && /^[1-4]$/.test(key)) {
+        e.preventDefault()
+        const step = STEPS[Number(key) - 1]
+        if (step) s.setStep(step)
+        return
+      }
+      if (inCode) return
       if (mod && key === 'z') {
         e.preventDefault()
         if (e.shiftKey) redo()
@@ -43,6 +52,8 @@ export function useShortcuts(): void {
       }
       if (isTyping(e.target)) return
 
+      // Block shortcuts only make sense where blocks are on screen.
+      if (s.step !== 'write') return
       const selected = s.selectedBlockId
       if (mod && key === 'd' && selected) {
         e.preventDefault()
@@ -58,8 +69,6 @@ export function useShortcuts(): void {
         s.selectAdjacentBlock(key === 'arrowup' ? -1 : 1)
       } else if (key === 'escape') {
         s.selectBlock(null)
-      } else if (key === 'p' && !mod) {
-        s.setViewMode(s.viewMode === 'preview' ? 'split' : 'preview')
       }
     }
     window.addEventListener('keydown', onKey)

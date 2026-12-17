@@ -1,51 +1,61 @@
 @import 'tailwindcss';
-@import '@fontsource-variable/geist';
-@import '@fontsource-variable/geist-mono';
+@import '@fontsource-variable/bricolage-grotesque';
+@import '@fontsource-variable/figtree';
+@import '@fontsource-variable/jetbrains-mono';
 
-/* Theme switches on <html data-theme="dark">, not on the OS setting alone. */
+/* Theme switches on <html data-theme="dark">. */
 @custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
 
 /*
- * Design tokens: "a quiet studio". Warm neutrals, one sage accent.
- * Components use these through Tailwind classes like bg-surface, text-muted, border-line.
+ * Design tokens: "ink on paper".
+ * A fog-blue desk, white paper, deep indigo ink, one violet-ink accent for everything you can
+ * act on, and a stamp-amber highlight reserved for personalisation ({{firstName}}) and checks.
  */
 :root {
-  --bg: #f7f6f3;
-  --surface: #ffffff;
-  --surface-2: #fbfaf8;
-  --desk: #efede8;
-  --ink: #1f1e1c;
-  --ink-2: #4a4843;
-  --muted: #8a8780;
-  --line: #e7e4de;
-  --line-strong: #d9d5cd;
-  --accent: #4f7a6a;
+  --bg: #f3f4f9; /* app chrome */
+  --surface: #ffffff; /* panels, paper */
+  --surface-2: #f7f8fc; /* quiet fills */
+  --desk: #e9ebf3; /* the area the email sits on */
+  --ink: #1d1f33; /* text: fountain-pen ink */
+  --ink-2: #434764;
+  --muted: #6e7290; /* graphite */
+  --line: #e1e3ee;
+  --line-strong: #cfd2e2;
+  --accent: #5146e5; /* violet ink */
   --accent-ink: #ffffff;
-  --accent-soft: #e6efea;
-  --danger: #c2554b;
-  --danger-soft: #f8e7e5;
-  --warning: #b7802a;
-  --shadow-float: 0 12px 32px -12px rgb(31 30 28 / 0.22), 0 2px 6px -2px rgb(31 30 28 / 0.08);
+  --accent-soft: #eeedfd;
+  --stamp: #e8951f; /* personalisation + attention */
+  --stamp-soft: #fdf2e1;
+  --danger: #d04545;
+  --danger-soft: #fbeaea;
+  --good: #1f9d6b;
+  --warning: #b8721a;
+  --shadow-float: 0 18px 44px -18px rgb(29 31 51 / 0.28), 0 3px 10px -4px rgb(29 31 51 / 0.1);
+  --shadow-paper: 0 1px 2px rgb(29 31 51 / 0.05), 0 24px 60px -28px rgb(29 31 51 / 0.25);
   color-scheme: light;
 }
 
 [data-theme='dark'] {
-  --bg: #121212;
-  --surface: #1a1a1a;
-  --surface-2: #1f1f1f;
-  --desk: #0d0d0d;
-  --ink: #edebe7;
-  --ink-2: #c4c1bb;
-  --muted: #8f8c85;
-  --line: #2a2a2a;
-  --line-strong: #363636;
-  --accent: #7fb39e;
-  --accent-ink: #0f1a15;
-  --accent-soft: #1e2a25;
-  --danger: #e07a70;
-  --danger-soft: #3a2220;
-  --warning: #e0b061;
-  --shadow-float: 0 16px 40px -12px rgb(0 0 0 / 0.6), 0 2px 8px -2px rgb(0 0 0 / 0.4);
+  --bg: #14151f;
+  --surface: #1b1d2b;
+  --surface-2: #212336;
+  --desk: #101119;
+  --ink: #eceef8;
+  --ink-2: #c3c6dc;
+  --muted: #8c90ad;
+  --line: #2a2d42;
+  --line-strong: #383c57;
+  --accent: #918aff;
+  --accent-ink: #14151f;
+  --accent-soft: #26264a;
+  --stamp: #f2ae4b;
+  --stamp-soft: #3a2c17;
+  --danger: #f07b7b;
+  --danger-soft: #3d2124;
+  --good: #49c793;
+  --warning: #f2ae4b;
+  --shadow-float: 0 18px 44px -16px rgb(0 0 0 / 0.7), 0 3px 10px -4px rgb(0 0 0 / 0.5);
+  --shadow-paper: 0 1px 2px rgb(0 0 0 / 0.4), 0 24px 60px -24px rgb(0 0 0 / 0.8);
   color-scheme: dark;
 }
 
@@ -62,12 +72,17 @@
   --color-accent: var(--accent);
   --color-accent-ink: var(--accent-ink);
   --color-accent-soft: var(--accent-soft);
+  --color-stamp: var(--stamp);
+  --color-stamp-soft: var(--stamp-soft);
   --color-danger: var(--danger);
   --color-danger-soft: var(--danger-soft);
+  --color-good: var(--good);
   --color-warning: var(--warning);
   --shadow-float: var(--shadow-float);
-  --font-sans: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
-  --font-mono: 'Geist Mono Variable', ui-monospace, monospace;
+  --shadow-paper: var(--shadow-paper);
+  --font-sans: 'Figtree Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Bricolage Grotesque Variable', 'Figtree Variable', ui-sans-serif, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
   --ease-calm: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -82,7 +97,7 @@ body {
   background: var(--bg);
   color: var(--ink);
   font-family: var(--font-sans);
-  font-size: 13px;
+  font-size: 14px;
   -webkit-font-smoothing: antialiased;
   transition:
     background-color 200ms ease,
@@ -136,6 +151,37 @@ body {
   transition-delay: 400ms;
 }
 
+/* Left-side tooltip variant (used by the selection rail at the right edge). */
+[data-tip-left] {
+  position: relative;
+}
+[data-tip-left]::after {
+  content: attr(data-tip-left);
+  position: absolute;
+  right: calc(100% + 10px);
+  top: 50%;
+  translate: 2px -50%;
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: var(--ink);
+  color: var(--bg);
+  font-size: 11px;
+  font-weight: 500;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition:
+    opacity 150ms ease,
+    translate 150ms ease;
+  z-index: 50;
+}
+[data-tip-left]:hover::after,
+[data-tip-left]:focus-visible::after {
+  opacity: 1;
+  translate: 0 -50%;
+  transition-delay: 400ms;
+}
+
 /* New / moved block: a soft glow that fades out. */
 @keyframes block-glow {
   from {
@@ -154,6 +200,31 @@ body {
     opacity: 0;
     transform: translateY(6px);
   }
+}
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+}
+/* The one orchestrated moment: opening a template lays the paper on the desk. */
+@keyframes paper-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.985);
+  }
+}
+.paper-in {
+  animation: paper-in 520ms var(--ease-calm) both;
+}
+/* Switching steps: a soft cross-fade, no sliding. */
+@keyframes step-in {
+  from {
+    opacity: 0;
+  }
+}
+.step-in {
+  animation: step-in 220ms ease-out both;
 }
 .rise-in {
   animation: rise-in 240ms var(--ease-calm) both;

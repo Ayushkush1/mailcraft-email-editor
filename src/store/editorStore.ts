@@ -30,7 +30,15 @@ import type {
   TemplateMeta,
 } from '../core/types'
 
-export type ViewMode = 'edit' | 'split' | 'preview'
+/**
+ * The guided flow. Each step shows only the tools it needs:
+ *   write  - build the email from blocks (canvas, block dock, block settings)
+ *   style  - edit HTML and CSS directly, with a live preview
+ *   review - see it as readers will (desktop + mobile) with a pre-send checklist
+ *   export - save a version and download JSON
+ */
+export const STEPS = ['write', 'style', 'review', 'export'] as const
+export type Step = (typeof STEPS)[number]
 export type Device = 'desktop' | 'mobile'
 export type Theme = 'light' | 'dark'
 
@@ -49,7 +57,7 @@ interface UiState {
   lastSavedAt: number | null
   /** Block that should briefly glow (just added or moved). */
   flashBlockId: string | null
-  viewMode: ViewMode
+  step: Step
   device: Device
   theme: Theme
   previewVariables: Record<string, string>
@@ -76,7 +84,7 @@ interface Actions {
   selectAdjacentBlock: (direction: -1 | 1) => void
   moveSelectedBlock: (direction: -1 | 1) => void
   // ui
-  setViewMode: (mode: ViewMode) => void
+  setStep: (step: Step) => void
   setDevice: (device: Device) => void
   setTheme: (theme: Theme) => void
   setPreviewVariable: (key: string, value: string) => void
@@ -121,7 +129,7 @@ export const useEditorStore = create<EditorState>()(
         importIssues: [],
         lastSavedAt: null,
         flashBlockId: null,
-        viewMode: 'split',
+        step: 'write',
         device: 'desktop',
         theme: 'light',
         previewVariables: { firstName: 'Ayush' },
@@ -273,7 +281,7 @@ export const useEditorStore = create<EditorState>()(
         },
 
         // ---------- ui ----------
-        setViewMode: (mode) => set((s) => void (s.viewMode = mode)),
+        setStep: (step) => set((s) => void (s.step = step)),
         setDevice: (device) => set((s) => void (s.device = device)),
         setTheme: (theme) => set((s) => void (s.theme = theme)),
         setPreviewVariable: (key, value) => set((s) => void (s.previewVariables[key] = value)),

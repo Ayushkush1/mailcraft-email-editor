@@ -13,9 +13,20 @@
 import { newBlockId } from './blocks'
 import type { Block } from './types'
 
+export interface HtmlParseResult {
+  blocks: Block[]
+  /** Top-level elements that matched no block type and were kept as rawHtml. */
+  unmatched: number
+}
+
 export function htmlToBlocks(html: string, previous: Block[] = []): Block[] {
+  return parseHtmlBlocks(html, previous).blocks
+}
+
+export function parseHtmlBlocks(html: string, previous: Block[] = []): HtmlParseResult {
   const doc = new DOMParser().parseFromString(`<body>${html}</body>`, 'text/html')
   const parsed: Omit<Block, 'id'>[] = []
+  let unmatched = 0
 
   for (const node of Array.from(doc.body.childNodes)) {
     if (node.nodeType === Node.TEXT_NODE) {
@@ -24,13 +35,23 @@ export function htmlToBlocks(html: string, previous: Block[] = []): Block[] {
       continue
     }
     if (node.nodeType !== Node.ELEMENT_NODE) continue // comments etc.
-    parsed.push(...elementToBlocks(node as Element))
+    const el = node as Element
+    const blocks = elementToBlocks(el)
+    if (
+      blocks.length === 1 &&
+      blocks[0]?.type === 'rawHtml' &&
+      el.getAttribute('data-block') !== 'rawHtml'
+    ) {
+      unmatched++
+    }
+    parsed.push(...blocks)
   }
 
-  return parsed.map((b, i) => {
+  const blocks = parsed.map((b, i) => {
     const prev = previous[i]
     return { ...b, id: prev && prev.type === b.type ? prev.id : newBlockId() } as Block
   })
+  return { blocks, unmatched }
 }
 
 function elementToBlocks(el: Element): Omit<Block, 'id'>[] {
