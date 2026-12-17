@@ -40,6 +40,7 @@ export function StepBar() {
                 )}
               >
                 <span
+                  aria-hidden
                   className={cn(
                     'flex size-7 items-center justify-center rounded-full text-[12px] font-bold transition-all duration-200',
                     active
@@ -62,6 +63,9 @@ export function StepBar() {
                   )}
                 >
                   {STEP_INFO[s].title}
+                  <span className="sr-only">
+                    , step {i + 1} of {STEPS.length}
+                  </span>
                 </span>
               </button>
             </li>

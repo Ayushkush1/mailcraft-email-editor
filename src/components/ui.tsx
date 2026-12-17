@@ -3,8 +3,11 @@
  * they exist so every button, field and segmented control looks and behaves the same.
  */
 import {
+  cloneElement,
   useEffect,
+  useId,
   useRef,
+  type ReactElement,
   forwardRef,
   type ButtonHTMLAttributes,
   type InputHTMLAttributes,
@@ -108,7 +111,7 @@ export function Segmented<T extends string>({
             'flex h-7 items-center gap-1.5 rounded-lg px-3 text-[13px] font-medium transition-all duration-150',
             value === o.value
               ? 'bg-surface text-ink shadow-sm ring-1 ring-line'
-              : 'text-muted hover:text-ink',
+              : 'text-ink-2 hover:text-ink',
           )}
         >
           {o.icon}
@@ -119,6 +122,11 @@ export function Segmented<T extends string>({
   )
 }
 
+/**
+ * A labelled form field. The label names the control and nothing else; the hint is linked
+ * with aria-describedby, so a screen reader says "Headline, edit text" and then the hint,
+ * instead of reading the hint as part of the name.
+ */
 export function Field({
   label,
   hint,
@@ -126,14 +134,23 @@ export function Field({
 }: {
   label: string
   hint?: ReactNode
-  children: ReactNode
+  /** One form control (input, textarea, select). It receives the id and aria-describedby. */
+  children: ReactElement<{ id?: string; 'aria-describedby'?: string }>
 }) {
+  const id = useId()
+  const hintId = `${id}-hint`
   return (
-    <label className="block space-y-1.5">
-      <span className="block text-[13px] font-semibold text-ink-2">{label}</span>
-      {children}
-      {hint && <span className="block text-xs leading-relaxed text-muted">{hint}</span>}
-    </label>
+    <div className="space-y-1.5">
+      <label htmlFor={id} className="block text-[13px] font-semibold text-ink-2">
+        {label}
+      </label>
+      {cloneElement(children, { id, ...(hint ? { 'aria-describedby': hintId } : {}) })}
+      {hint && (
+        <p id={hintId} className="text-xs leading-relaxed text-muted">
+          {hint}
+        </p>
+      )}
+    </div>
   )
 }
 

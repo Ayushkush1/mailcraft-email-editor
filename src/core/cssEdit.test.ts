@@ -53,5 +53,6 @@ describe('changing CSS declarations', () => {
     expect(toHex('#FFF')).toBe('#ffffff')
     expect(toHex('#1a73e8')).toBe('#1a73e8')
     expect(toHex('linear-gradient(red, blue)')).toBeNull()
+    expect(toHex('rgb(81, 70, 229)')).toBe('#5146e5')
   })
 })

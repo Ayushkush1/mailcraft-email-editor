@@ -54,6 +54,7 @@ export function EditableText({
 
   return (
     <span
+      key="edit"
       ref={ref}
       contentEditable="plaintext-only"
       suppressContentEditableWarning

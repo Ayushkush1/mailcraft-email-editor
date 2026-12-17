@@ -35,7 +35,7 @@ export function ReviewStep() {
                 <span className="size-2.5 rounded-full bg-[#e3e4ec]" />
                 <span className="size-2.5 rounded-full bg-[#e3e4ec]" />
                 <span className="size-2.5 rounded-full bg-[#e3e4ec]" />
-                <span className="ml-3 truncate text-[12px] text-[#6e7290]">
+                <span className="ml-3 truncate text-[12px] text-[#4a4d63]">
                   {template.meta.name}
                 </span>
               </div>

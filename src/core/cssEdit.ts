@@ -124,10 +124,19 @@ export function setDeclaration(
   return css.slice(0, rule.bodyStart) + newBody + css.slice(rule.bodyEnd)
 }
 
-/** Expand #abc to #aabbcc; return null for anything that isn't a hex colour (e.g. gradients). */
+/**
+ * Normalise a CSS colour for the colour picker (which only accepts #rrggbb): expands #abc,
+ * converts rgb()/rgba(), and returns null for anything else (gradients, named colours, vars).
+ */
 export function toHex(value: string | null): string | null {
   if (!value) return null
   const v = value.trim().toLowerCase()
+  const rgb = v.match(/^rgba?\(\s*(\d{1,3})[\s,]+(\d{1,3})[\s,]+(\d{1,3})/)
+  if (rgb)
+    return `#${rgb
+      .slice(1, 4)
+      .map((n) => Math.min(255, Number(n)).toString(16).padStart(2, '0'))
+      .join('')}`
   const short = v.match(/^#([0-9a-f])([0-9a-f])([0-9a-f])$/)
   if (short) return `#${short[1]}${short[1]}${short[2]}${short[2]}${short[3]}${short[3]}`
   if (/^#[0-9a-f]{6}$/.test(v)) return v

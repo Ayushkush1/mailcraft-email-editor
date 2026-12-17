@@ -18,7 +18,7 @@
   --desk: #e9ebf3; /* the area the email sits on */
   --ink: #1d1f33; /* text: fountain-pen ink */
   --ink-2: #434764;
-  --muted: #6e7290; /* graphite */
+  --muted: #5f6380; /* graphite: 5.8:1 on white, passes AA for small text */
   --line: #e1e3ee;
   --line-strong: #cfd2e2;
   --accent: #5146e5; /* violet ink */
@@ -28,8 +28,8 @@
   --stamp-soft: #fdf2e1;
   --danger: #d04545;
   --danger-soft: #fbeaea;
-  --good: #1f9d6b;
-  --warning: #b8721a;
+  --good: #157a52; /* 5.4:1 on white */
+  --warning: #9a5b0c; /* darker than stamp so small text passes AA on light fills */
   --shadow-float: 0 18px 44px -18px rgb(29 31 51 / 0.28), 0 3px 10px -4px rgb(29 31 51 / 0.1);
   --shadow-paper: 0 1px 2px rgb(29 31 51 / 0.05), 0 24px 60px -28px rgb(29 31 51 / 0.25);
   color-scheme: light;
@@ -42,7 +42,7 @@
   --desk: #101119;
   --ink: #eceef8;
   --ink-2: #c3c6dc;
-  --muted: #8c90ad;
+  --muted: #9a9ebb;
   --line: #2a2d42;
   --line-strong: #383c57;
   --accent: #918aff;
