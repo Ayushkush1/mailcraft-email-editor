@@ -200,3 +200,14 @@ bar (Add, Style, Code) and bottom sheets. Review stacks; the top bar wraps to tw
 Accessibility: axe-core scan in both themes on every step (end-to-end tests), fields use a
 real `<label for>` with hints linked by `aria-describedby`, step buttons announce
 "Review, step 2 of 3", contrast raised to AA for small text.
+
+## 023 – One inspector column instead of swapping panels
+
+**Context:** Feedback: when a block was selected its settings replaced Email style, and people
+didn't realise they had to press the close button to get the style controls back.
+**Decision:** The right panel is one scrolling column: the selected block's settings at the
+top (or a "Click any part of the email" hint when nothing is selected), Email style always
+below. Selecting a block scrolls the panel to the top so its settings are in view. Nothing
+needs closing. Small screens keep bottom sheets, where space is too tight for both.
+**Trade-off:** With a block selected, the style controls start lower down; they are one scroll
+away rather than one hidden click away.

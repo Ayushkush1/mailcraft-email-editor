@@ -83,7 +83,7 @@ test('3. adds and reorders blocks by drag and drop', async ({ page }) => {
 
 test('4. edits a block in the panel and inline', async ({ page }) => {
   await blocks(page).filter({ hasText: 'Read More' }).click()
-  await page.getByLabel('Button text').fill('Read the update')
+  await page.getByLabel('Button text', { exact: true }).fill('Read the update')
   await page.getByLabel('Opens this link').fill('https://example.com/december')
   await expect(sheet(page).locator('a.button')).toHaveText('Read the update')
 

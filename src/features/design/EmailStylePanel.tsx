@@ -11,6 +11,7 @@ import { Code2, Palette } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { getDeclaration, setDeclaration, toHex } from '../../core/cssEdit'
 import { Segmented } from '../../components/ui'
+import { cn } from '../../lib/cn'
 import { selectActiveTemplate, useEditorStore } from '../../store/editorStore'
 
 interface CssTarget {
@@ -94,13 +95,22 @@ const FONTS = [
   { label: 'Courier', value: "'Courier New', Courier, monospace" },
 ]
 
-export function EmailStylePanel() {
+/**
+ * `embedded`: inside the Design inspector, below the selected block (the inspector scrolls).
+ * Otherwise a full-height panel with its own scroll area (small-screen bottom sheet).
+ */
+export function EmailStylePanel({ embedded = false }: { embedded?: boolean }) {
   const setDesignMode = useEditorStore((s) => s.setDesignMode)
   const applyMany = useApplyMany()
 
   return (
-    <div className="flex h-full flex-col">
-      <div className="flex items-center gap-3 border-b border-line px-5 py-3">
+    <div className={embedded ? '' : 'flex h-full flex-col'}>
+      <div
+        className={cn(
+          'flex items-center gap-3',
+          embedded ? 'pb-4' : 'border-b border-line px-5 py-3',
+        )}
+      >
         <span className="flex size-9 items-center justify-center rounded-xl bg-accent-soft text-accent">
           <Palette className="size-5" />
         </span>
@@ -108,13 +118,13 @@ export function EmailStylePanel() {
           <p className="font-display text-[17px] font-semibold tracking-tight text-ink">
             Email style
           </p>
-          <p className="text-[12px] text-muted">
-            Applies to the whole email. Select a block to edit its content.
-          </p>
+          <p className="text-[12px] text-muted">Applies to the whole email.</p>
         </div>
       </div>
 
-      <div className="rise-in min-h-0 flex-1 space-y-5 overflow-y-auto px-5 py-4">
+      <div
+        className={cn('space-y-5', !embedded && 'rise-in min-h-0 flex-1 overflow-y-auto px-5 py-4')}
+      >
         <Section title="Start from a look">
           <div className="grid grid-cols-5 gap-2">
             {THEMES.map((t) => (

@@ -1,16 +1,27 @@
 /**
- * Content settings for the selected block. Slides in only when a block is selected, so the
- * Write step stays uncluttered. Arranging (move, copy, remove) lives in the rail by the email.
+ * Content settings for the selected block.
+ *  - Wide screens: `embedded` at the top of the Design inspector, with Email style below it.
+ *    Arranging (move, copy, remove) lives in the rail beside the email.
+ *  - Small screens: `compact`, in a bottom sheet, with the arrange actions in its header.
  */
 import { ArrowDown, ArrowUp, Copy, Trash2, X } from 'lucide-react'
 import { safeUrl, sanitizeHtml } from '../../core/sanitize'
 import { assertNever, type Block } from '../../core/types'
 import { Field, IconButton, TextArea, TextInput } from '../../components/ui'
 import { selectActiveTemplate, useEditorStore } from '../../store/editorStore'
+import { cn } from '../../lib/cn'
 import { deleteBlockWithUndo } from '../actions'
 import { BLOCK_META } from '../blocks/blockMeta'
 
-export function BlockSheet({ block, compact = false }: { block: Block; compact?: boolean }) {
+export function BlockSheet({
+  block,
+  compact = false,
+  embedded = false,
+}: {
+  block: Block
+  compact?: boolean
+  embedded?: boolean
+}) {
   const moveBlock = useEditorStore((s) => s.moveBlock)
   const duplicateBlock = useEditorStore((s) => s.duplicateBlock)
   const template = useEditorStore(selectActiveTemplate)
@@ -25,8 +36,13 @@ export function BlockSheet({ block, compact = false }: { block: Block; compact?:
     block.type === 'button'
 
   return (
-    <div className="flex h-full flex-col">
-      <div className="flex items-center gap-3 border-b border-line px-5 py-3">
+    <div className={embedded ? '' : 'flex h-full flex-col'}>
+      <div
+        className={cn(
+          'flex items-center gap-3',
+          embedded ? 'pb-4' : 'border-b border-line px-5 py-3',
+        )}
+      >
         <span className="flex size-9 items-center justify-center rounded-xl bg-accent-soft text-accent">
           <meta.icon className="size-5" />
         </span>
@@ -63,13 +79,16 @@ export function BlockSheet({ block, compact = false }: { block: Block; compact?:
             </IconButton>
           </div>
         ) : (
-          <IconButton label="Back to email style (Esc)" onClick={() => selectBlock(null)}>
+          <IconButton label="Deselect (Esc)" onClick={() => selectBlock(null)}>
             <X className="size-4" />
           </IconButton>
         )}
       </div>
 
-      <div key={block.id} className="rise-in min-h-0 flex-1 space-y-5 overflow-y-auto px-5 py-5">
+      <div
+        key={block.id}
+        className={cn('rise-in space-y-4', !embedded && 'min-h-0 flex-1 overflow-y-auto px-5 py-5')}
+      >
         <BlockFields block={block} />
         {inlineEditable && (
           <p className="text-[12px] leading-relaxed text-muted">

@@ -53,7 +53,7 @@ at the bottom always names the next move.
 
 | Step | What you do |
 | --- | --- |
-| **1. Design** | Build the email and set its look on one screen. Drag blocks from the dock, or press **+** between blocks. Double-click text to edit it in place. Select a block to edit its settings; with nothing selected, **Email style** changes colours, font, sizes and button shape. Switch to **Code** to edit the HTML and CSS beside the same live email. Zoom in, out, or **Fit** the whole email to the screen. |
+| **1. Design** | Build the email and set its look on one screen. Drag blocks from the dock, or press **+** between blocks. Double-click text to edit it in place. The right panel shows the selected block's settings at the top and **Email style** (colours, font, sizes, button shape) below, together in one column. Switch to **Code** to edit the HTML and CSS beside the same live email. Zoom in, out, or **Fit** the whole email to the screen. |
 | **2. Review** | See the email on a desktop screen and a phone side by side, set a sample name for `{{firstName}}`, and go through a **Before you send** checklist (local-only images, buttons without links, empty text, missing alt text, removed unsafe HTML). Each item takes you to the block. |
 | **3. Export** | Download this template or all templates as JSON in the original structure, or copy the email HTML. See exactly what will be downloaded before you download it. |
 

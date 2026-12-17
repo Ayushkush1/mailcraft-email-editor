@@ -1,7 +1,7 @@
 /**
  * Step 1, Design: content and look on one screen.
  *
- *   Visual mode:  [block dock] [the email] [block settings, or Email style when nothing is selected]
+ *   Visual mode:  [block dock] [the email] [selected block settings, then Email style, in one column]
  *   Code mode:    [the email]  [HTML + CSS editors]
  *
  * The email in the middle is the same live canvas in both modes, so every change, from a
@@ -28,6 +28,7 @@ import { ZoomControls } from '../canvas/ZoomControls'
 import { NextStep } from '../shell/NextStep'
 import { BlockSheet } from './BlockSheet'
 import { CodePanel } from './CodePanel'
+import { DesignInspector } from './DesignInspector'
 import { Dock } from './Dock'
 import { EmailStylePanel } from './EmailStylePanel'
 
@@ -85,10 +86,10 @@ function WideDesign() {
       </div>
 
       <aside
-        aria-label={code ? 'Code' : selected ? 'Block settings' : 'Email style'}
+        aria-label={code ? 'Code' : 'Block and email settings'}
         className="min-h-0 overflow-hidden border-l border-line bg-surface"
       >
-        {code ? <CodePanel /> : selected ? <BlockSheet block={selected} /> : <EmailStylePanel />}
+        {code ? <CodePanel /> : <DesignInspector />}
       </aside>
     </div>
   )
