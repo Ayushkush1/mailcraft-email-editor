@@ -92,7 +92,8 @@ export function BlockSheet({
         <BlockFields block={block} />
         {inlineEditable && (
           <p className="text-[12px] leading-relaxed text-muted">
-            You can also double-click the text on the email to edit it in place.
+            You can also double-click the text on the email to edit it there, including bold, italic
+            and links.
           </p>
         )}
       </div>

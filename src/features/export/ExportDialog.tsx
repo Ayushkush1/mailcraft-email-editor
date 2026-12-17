@@ -3,12 +3,12 @@
  * One clear primary action (download this template), two alternatives, and the exact JSON that
  * will be downloaded, so the user can see the structure is preserved.
  */
-import { ClipboardCopy, FileJson, Files } from 'lucide-react'
+import { ClipboardCopy, FileCode2, FileJson, Files } from 'lucide-react'
 import { useMemo, useState, type ReactNode } from 'react'
 import { serializeTemplate } from '../../core/serialize'
 import { Dialog } from '../../components/ui'
 import { selectActiveTemplate, useEditorStore } from '../../store/editorStore'
-import { copyEmailHtml, exportJson } from '../actions'
+import { copyEmailHtml, downloadEmailHtml, exportJson } from '../actions'
 
 export function ExportDialog() {
   const open = useEditorStore((s) => s.exportOpen)
@@ -71,18 +71,32 @@ function ExportOptions({ onDone }: { onDone: () => void }) {
             </span>
           </span>
         </button>
-        <div className="grid grid-cols-2 gap-3">
-          <OptionCard
-            icon={<Files className="size-5" />}
-            title="Download all templates"
-            text={`All ${count}, in one user_templates.json`}
-            onClick={run(() => exportJson('all'))}
-          />
+        <OptionCard
+          icon={<Files className="size-5" />}
+          title="Download all templates"
+          text={`All ${count}, in one user_templates.json`}
+          onClick={run(() => exportJson('all'))}
+        />
+      </div>
+
+      <div className="mt-5 rounded-2xl bg-surface-2 p-4">
+        <p className="text-[14px] font-semibold text-ink">Email-ready HTML</p>
+        <p className="mt-0.5 text-[12px] leading-relaxed text-muted">
+          Table layout with styles inlined on every element, which Gmail and Outlook need.
+          Placeholders like {'{{firstName}}'} stay for your email platform to fill.
+        </p>
+        <div className="mt-3 grid grid-cols-2 gap-3">
           <OptionCard
             icon={<ClipboardCopy className="size-5" />}
-            title="Copy email HTML"
+            title="Copy HTML"
             text="Paste into your email platform"
             onClick={run(() => void copyEmailHtml())}
+          />
+          <OptionCard
+            icon={<FileCode2 className="size-5" />}
+            title="Download .html"
+            text="Send a test or keep a copy"
+            onClick={run(downloadEmailHtml)}
           />
         </div>
       </div>

@@ -1,5 +1,13 @@
 /** Template menu: search and switch templates, create a new one, import, edit details. */
-import { Check, ChevronDown, FilePlus2, Search, SlidersHorizontal, Upload } from 'lucide-react'
+import {
+  Check,
+  ChevronDown,
+  FilePlus2,
+  History,
+  Search,
+  SlidersHorizontal,
+  Upload,
+} from 'lucide-react'
 import { useCallback, useMemo, useRef, useState } from 'react'
 import { cn } from '../../lib/cn'
 import { useDismiss } from '../../lib/useDismiss'
@@ -7,10 +15,11 @@ import { selectActiveTemplate, useEditorStore } from '../../store/editorStore'
 import { pickImportFile } from '../actions'
 import { NewTemplateDialog } from '../templates/NewTemplateDialog'
 import { TemplateDetailsDialog } from '../templates/TemplateDetailsDialog'
+import { VersionHistoryDialog } from '../templates/VersionHistoryDialog'
 
 export function TemplateSwitcher() {
   const [open, setOpen] = useState(false)
-  const [dialog, setDialog] = useState<'new' | 'details' | null>(null)
+  const [dialog, setDialog] = useState<'new' | 'details' | 'history' | null>(null)
   const [query, setQuery] = useState('')
   const ref = useRef<HTMLDivElement>(null)
   const close = useCallback(() => setOpen(false), [])
@@ -125,7 +134,7 @@ export function TemplateSwitcher() {
               </li>
             )}
           </ul>
-          <div className="grid grid-cols-3 gap-1 border-t border-line p-2">
+          <div className="grid grid-cols-4 gap-1 border-t border-line p-2">
             <MenuAction
               icon={<FilePlus2 className="size-4" />}
               label="New"
@@ -135,6 +144,11 @@ export function TemplateSwitcher() {
               icon={<SlidersHorizontal className="size-4" />}
               label="Details"
               onClick={() => (setOpen(false), setDialog('details'))}
+            />
+            <MenuAction
+              icon={<History className="size-4" />}
+              label="History"
+              onClick={() => (setOpen(false), setDialog('history'))}
             />
             <MenuAction
               icon={<Upload className="size-4" />}
@@ -147,6 +161,7 @@ export function TemplateSwitcher() {
 
       <NewTemplateDialog open={dialog === 'new'} onClose={() => setDialog(null)} />
       <TemplateDetailsDialog open={dialog === 'details'} onClose={() => setDialog(null)} />
+      <VersionHistoryDialog open={dialog === 'history'} onClose={() => setDialog(null)} />
     </div>
   )
 }

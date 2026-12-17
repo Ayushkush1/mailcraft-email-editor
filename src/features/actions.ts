@@ -4,7 +4,7 @@
  */
 import { toast } from 'sonner'
 import { parseTemplatesJson } from '../core/parse'
-import { renderEmailDocument } from '../core/render'
+import { renderEmailForSending } from '../core/emailHtml'
 import { serializeTemplate } from '../core/serialize'
 import type { KnownBlockType } from '../core/types'
 import { downloadText, slugify } from '../lib/download'
@@ -74,20 +74,38 @@ export function exportJson(scope: 'active' | 'all'): void {
   )
 }
 
-/** Copy the email as a standalone HTML document (no editor markers), ready to paste into an ESP. */
-export async function copyEmailHtml(): Promise<void> {
+/**
+ * Email-ready HTML (table layout, inlined CSS) for pasting into an email platform.
+ * Placeholders like {{firstName}} are left in place: the platform fills them per reader.
+ */
+function emailHtml(): { html: string; name: string } | null {
   const t = selectActiveTemplate(store())
-  if (!t) return
-  const html = renderEmailDocument(t.blocks, t.styles, { markers: false, title: t.meta.name })
+  if (!t) return null
+  return {
+    html: renderEmailForSending(t.blocks, t.styles, { title: t.meta.name }),
+    name: t.meta.name,
+  }
+}
+
+export async function copyEmailHtml(): Promise<void> {
+  const out = emailHtml()
+  if (!out) return
   try {
-    await navigator.clipboard.writeText(html)
+    await navigator.clipboard.writeText(out.html)
     toast.success('Email HTML copied', {
-      description: `${Math.round(html.length / 1024)} KB, ready to paste`,
+      description: `${Math.round(out.html.length / 1024)} KB, styles inlined for email apps`,
     })
   } catch {
-    downloadText(`${slugify(t.meta.name)}.html`, html, 'text/html')
-    toast('Clipboard unavailable, downloaded the HTML instead')
+    downloadEmailHtml()
   }
+}
+
+export function downloadEmailHtml(): void {
+  const out = emailHtml()
+  if (!out) return
+  const file = `${slugify(out.name)}.html`
+  downloadText(file, out.html, 'text/html')
+  toast.success('Downloaded email HTML', { description: file })
 }
 
 /** Read a JSON file the user picked and merge its templates in. */

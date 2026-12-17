@@ -4,6 +4,7 @@ import './index.css'
 import App from './App.tsx'
 import { useEditorStore } from './store/editorStore'
 import { loadInitialState, startAutosave } from './store/persistence'
+import { startVersionTracking } from './store/versions'
 
 // Load saved work (or the sample file) before the first render, then start autosaving.
 const initial = loadInitialState()
@@ -16,6 +17,7 @@ useEditorStore.setState({
 useEditorStore.temporal.getState().clear() // loading isn't an undoable edit
 document.documentElement.dataset.theme = initial.theme
 startAutosave()
+startVersionTracking()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

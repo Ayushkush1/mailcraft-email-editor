@@ -220,3 +220,40 @@ on Review the "Continue" bar scrolled up with the previews.
 that opens a dialog with the same options, so it's reachable from anywhere. On Review the
 next-step bar's button becomes "Export" and opens the same dialog. The bar is now a sibling of
 the scrolling area instead of inside it, so it stays in place while the previews scroll.
+
+## 025 – Email-ready HTML: tables + own CSS inliner
+
+**Context:** Bonus item "email-client compatibility through table-based rendering or inlined CSS".
+Gmail and Outlook ignore or strip <style> blocks in many cases; Outlook only lays out tables.
+**Decision:** A separate renderer (`core/emailHtml.ts`) wraps the blocks in an outer full-width
+table (background) and an inner 600px table (content), then inlines the CSS with a small inliner
+(`core/inlineCss.ts`) that uses the browser's own CSS parser and selector engine. Order matches the
+browser cascade: specificity, then source order, the element's own style attribute, and
+`!important`. @media and :hover rules stay in a <style> block. The body background is copied onto
+the outer table (and `bgcolor` for Outlook). Placeholders stay as {{firstName}} for the email
+platform to fill. Unit-tested in `emailHtml.test.ts`.
+**Rejected:** the `juice` library: Node-oriented, heavier, and a small inliner is easy to explain.
+**Trade-off:** Shorthand vs longhand overlaps (e.g. `padding` then `padding-top`) are resolved per
+property name, not per expanded longhand; fine for template CSS like the samples.
+
+## 026 – Version history as a separate store
+
+**Decision:** Snapshots (in export format) are kept for every template's original and every
+saved version (version number goes up on ⌘S or export), up to 25 per template, persisted next to
+the templates. A subscription to the editor store records them, so save logic doesn't know about
+history. Restoring copies content (blocks, styles, name, details) as a normal undoable edit and
+keeps the id, version counter and creation dates; the next save records it as a new version, so
+nothing is overwritten. History dialog: list, live preview, restore.
+
+## 027 – Inline rich text stored as allow-listed inline HTML
+
+**Context:** Bonus item "inline rich-text editing"; the schema stores paragraph text as a string.
+**Decision:** Paragraph and column text may contain only b, i, u, a[href] and line breaks.
+Plain text stays plain (so existing templates export unchanged; tested), formatted text is stored
+as that small HTML subset. Everything is sanitized on the way in (canvas, code editor, import) and
+out (render) with a strict DOMPurify allow-list, links through `safeUrl`. Canvas editing uses a
+contentEditable with a format bar (Bold, Italic, Underline, Link, Clear; ⌘B/⌘I/⌘U); paste is plain
+text. Headlines and button labels stay plain text.
+**Trade-off:** Uses `document.execCommand`, which is deprecated but still supported by every
+browser and is what most lightweight editors use; a full editor (TipTap/ProseMirror) would be
+heavier than this need. A literal "<b>" typed in a paragraph is treated as formatting.

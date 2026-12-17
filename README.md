@@ -34,8 +34,8 @@ npm run dev          # http://localhost:5173
 | --- | --- |
 | `npm run dev` | Development server |
 | `npm run build` | Type-check (strict) and production build into `dist/` |
-| `npm test` | 40 unit tests (Vitest) |
-| `npm run test:e2e` | 11 end-to-end tests: the 7 demo flows, security, accessibility (Playwright). First time: `npx playwright install chromium` |
+| `npm test` | 52 unit tests (Vitest) |
+| `npm run test:e2e` | 14 end-to-end tests: the 7 demo flows, security, accessibility (Playwright). First time: `npx playwright install chromium` |
 | `npm run typecheck` | TypeScript only |
 | `npm run lint` | oxlint |
 
@@ -56,16 +56,19 @@ that opens a dialog from anywhere.
 | --- | --- |
 | **1. Design** | Build the email and set its look on one screen. Drag blocks from the dock, or press **+** between blocks. Double-click text to edit it in place. The right panel shows the selected block's settings at the top and **Email style** (colours, font, sizes, button shape) below, together in one column. Switch to **Code** to edit the HTML and CSS beside the same live email. Zoom in, out, or **Fit** the whole email to the screen. |
 | **2. Review** | See the email on a desktop screen and a phone side by side, set a sample name for `{{firstName}}`, and go through a **Before you send** checklist (local-only images, buttons without links, empty text, missing alt text, removed unsafe HTML). Each item takes you to the block. |
-| **Export** (top bar, any time) | A dialog: download this template or all templates as JSON in the original structure, or copy the email HTML. See exactly what will be downloaded before you download it. |
+| **Export** (top bar, any time) | A dialog: download this template or all templates as JSON in the original structure, or get **email-ready HTML** (table layout, CSS inlined for Gmail and Outlook) to copy or download. See exactly what will be downloaded first. |
 
-Also: undo/redo for every edit, duplicate, keyboard shortcuts, template search, image upload,
-light and dark themes, and a layout for phones.
+Also: **inline rich text** (bold, italic, underline, links) in paragraphs and columns, **version
+history** with preview and restore, undo/redo for every edit, duplicate, keyboard shortcuts,
+template search, image upload, `{{firstName}}` preview, light and dark themes, and a layout for
+phones.
 
 | | |
 | --- | --- |
 | ![Block selected](docs/screenshots/2-design-block-selected.png) | ![Code mode](docs/screenshots/3-design-code-mode.png) |
 | ![Review](docs/screenshots/4-review.png) | ![Export](docs/screenshots/5-export.png) |
 | ![New template](docs/screenshots/6-new-template.png) | ![Dark mode](docs/screenshots/7-dark-mode.png) |
+| ![Rich text](docs/screenshots/9-rich-text.png) | ![Version history](docs/screenshots/10-history.png) |
 
 **Keyboard:** ⌘/Ctrl+1–2 steps, ⇧⌘E export, ⌘Z / ⇧⌘Z undo/redo, ⌘D duplicate, Delete remove, ↑/↓ select,
 ⌥↑/⌥↓ move, ⌘S save a version, ⌘+ / ⌘− / ⌘0 zoom and fit, Esc deselect.
@@ -107,6 +110,9 @@ src/
     render.ts        blocks + CSS -> email HTML (with data-block markers)
     htmlToBlocks.ts  code mode: HTML -> blocks
     cssEdit.ts       read/write one CSS declaration (Email style controls)
+    richText.ts      allow-listed inline formatting for paragraphs and columns
+    emailHtml.ts     email-ready HTML: table layout + inlined CSS
+    inlineCss.ts     CSS inliner (cascade order, !important, @media kept)
     sanitize.ts      DOMPurify config, CSS filter, safe URLs
     checks.ts        Review checklist
     factory.ts       new templates and starters
@@ -117,7 +123,7 @@ src/
 e2e/           Playwright tests
 ```
 
-**Key decisions** (each explained in [`DECISIONS.md`](DECISIONS.md), 22 entries):
+**Key decisions** (each explained in [`DECISIONS.md`](DECISIONS.md), 27 entries):
 
 | Decision | Why |
 | --- | --- |
@@ -139,11 +145,11 @@ strings.
 | JSON `type` | `text` holds | Editor props | Rendered as (class names match the sample CSS) |
 | --- | --- | --- | --- |
 | `header` | headline | `{ text }` | `<h1>` |
-| `paragraph` | text; `\n` kept | `{ text }` | `<p>`, newlines as `<br>` |
+| `paragraph` | text; `\n` kept; optional inline `<b> <i> <u> <a>` | `{ text }` | `<p>`, newlines as `<br>` |
 | `image` | URL, or `URL\|alt text` | `{ src, alt }` | `<img>` |
 | `button` | `Label\|URL` | `{ label, url }` | `<a class="button">` in a centred wrapper |
 | `divider` | empty | none | `<div class="divider">` |
-| `column` | text | `{ text }` | consecutive columns share one `<table class="columns">` row of `<td class="column">` |
+| `column` | text (inline formatting as for paragraph) | `{ text }` | consecutive columns share one `<table class="columns">` row of `<td class="column">` |
 | `rawHtml` | HTML | `{ html }` | sanitized HTML |
 | anything else | kept as-is | `{ originalType, text }` | placeholder on the canvas, exported unchanged |
 
@@ -249,13 +255,13 @@ script runs.
 
 ## Testing
 
-- **Unit (Vitest, 40 tests):** import/export round-trip of all samples, block encoding,
-  malformed input, sanitizing, CSS editing, HTML→blocks, pre-send checks, store actions and
-  undo grouping, zoom fit.
-- **End-to-end (Playwright, 11 tests):** one test per flow the brief asks to demo (load, create,
-  drag/drop and reorder, edit a block, edit HTML/CSS, live preview, export JSON) plus malformed
-  import, script blocking, and an **axe-core accessibility scan** of every step in light and
-  dark themes.
+- **Unit (Vitest, 52 tests):** import/export round-trip of all samples, block encoding,
+  malformed input, sanitizing, CSS editing, HTML→blocks, rich text, CSS inlining and email HTML,
+  pre-send checks, store actions and undo grouping, version history, zoom fit.
+- **End-to-end (Playwright, 14 tests):** one test per flow the brief asks to demo (load, create,
+  drag/drop and reorder, edit a block, edit HTML/CSS, live preview, export JSON) plus rich text,
+  version restore, email-ready HTML, malformed import, script blocking, and an **axe-core
+  accessibility scan** of every step in light and dark themes.
 - Writing the end-to-end tests caught two real bugs: inline-edited text appearing twice, and
   form labels that included their hint text. Both are fixed.
 
@@ -266,14 +272,17 @@ script runs.
 - **Sample images** point to `localhost:8089`, which readers can't reach. The canvas shows a
   placeholder and the Review checklist flags them.
 - **Alt text** uses a `URL|alt` convention because the schema has no alt field.
-- **Inline editing is plain text**, matching the JSON (no bold/italic inside a paragraph).
+- **Rich text** is limited to bold, italic, underline and links in paragraphs and columns,
+  stored as a small allow-listed HTML subset; headlines and button labels stay plain text.
+  Canvas formatting uses `document.execCommand` (deprecated, still supported everywhere).
 - **Style controls** change the standard selectors the blocks use (`body`, `h1`, `p`,
   `a.button`). Other rules (e.g. `.footer`) are edited in Code mode.
 - **HTML that matches no block type** becomes a Raw HTML block: it is kept, but edited as HTML.
-- **Email-client rendering:** the preview is a standards browser. Columns use a table, but CSS is
-  not inlined; for production I would add CSS inlining and test across Gmail and Outlook.
-- **Version history:** saving increases the version number, but earlier versions are not kept.
+- **Email-client rendering:** the email-ready export uses tables and inlined CSS, but it hasn't
+  been tested in real inboxes (Litmus or Email on Acid would be the next step). Web fonts and
+  complex Raw HTML (flexbox) still depend on the email app.
+- **Version history** is kept in the browser (25 versions per template), not on a server.
 - Very long emails stop at 40% when fitting the screen and scroll from there.
 
-**Next, with more time:** CSS inlining for export, a version history browser, real asset storage,
-rich text inside paragraphs, multi-column layouts as one block, and collaborative editing.
+**Next, with more time:** inbox testing of the email HTML, a backend for templates, history and
+images, multi-column layouts as one block, and collaborative editing.

@@ -11,6 +11,7 @@
  * React keys stay stable while the user types.
  */
 import { newBlockId } from './blocks'
+import { htmlToRichText } from './richText'
 import type { Block } from './types'
 
 export interface HtmlParseResult {
@@ -68,7 +69,7 @@ function elementToBlocks(el: Element): Omit<Block, 'id'>[] {
     return [{ type: 'header', props: { text: readText(el) } }]
   }
   if (marker === 'paragraph' || tag === 'p') {
-    return [{ type: 'paragraph', props: { text: readText(el) } }]
+    return [{ type: 'paragraph', props: { text: htmlToRichText(el.innerHTML) } }]
   }
   if (marker === 'image' || tag === 'img') {
     return [
@@ -96,7 +97,7 @@ function elementToBlocks(el: Element): Omit<Block, 'id'>[] {
   if (tag === 'table' && el.classList.contains('columns')) {
     const cells = Array.from(el.querySelectorAll('td.column, td[data-block="column"]'))
     if (cells.length > 0) {
-      return cells.map((td) => ({ type: 'column', props: { text: readText(td) } }))
+      return cells.map((td) => ({ type: 'column', props: { text: htmlToRichText(td.innerHTML) } }))
     }
   }
   // Not something we recognise: keep it verbatim.

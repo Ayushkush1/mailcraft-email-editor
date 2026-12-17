@@ -11,6 +11,7 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import { BLOCK_LABELS } from '../../core/blocks'
+import { richTextToPlain } from '../../core/richText'
 import type { Block, BlockType, KnownBlockType } from '../../core/types'
 
 export interface BlockMeta {
@@ -45,9 +46,10 @@ export const PALETTE: KnownBlockType[] = [
 export function blockSummary(block: Block): string {
   switch (block.type) {
     case 'header':
+      return block.props.text
     case 'paragraph':
     case 'column':
-      return block.props.text
+      return richTextToPlain(block.props.text)
     case 'image':
       return block.props.alt || block.props.src
     case 'button':

@@ -11,6 +11,7 @@ import { sanitizeHtml } from '../../core/sanitize'
 import { assertNever, type Block, type ImageBlock } from '../../core/types'
 import { EditableText } from './EditableText'
 import { RawHtmlFrame } from './RawHtmlFrame'
+import { RichEditableText } from './RichEditableText'
 
 interface Props {
   block: Block
@@ -26,11 +27,15 @@ export const BlockView = memo(function BlockView({ block, css, variables, onText
       {richText(text, variables)}
     </EditableText>
   )
+  // Paragraphs and columns allow inline formatting (bold, italic, underline, links).
+  const rich = (text: string) => (
+    <RichEditableText value={text} onChange={onText} variables={variables} />
+  )
   switch (block.type) {
     case 'header':
       return <h1>{editable(block.props.text, false)}</h1>
     case 'paragraph':
-      return <p>{editable(block.props.text, true)}</p>
+      return <p>{rich(block.props.text)}</p>
     case 'image':
       return <CanvasImage block={block} />
     case 'button':
@@ -54,7 +59,7 @@ export const BlockView = memo(function BlockView({ block, css, variables, onText
           <tbody>
             <tr>
               <td className="column" style={{ width: '100%' }}>
-                {editable(block.props.text, true)}
+                {rich(block.props.text)}
               </td>
             </tr>
           </tbody>

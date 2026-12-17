@@ -189,3 +189,59 @@ test('blocks scripts in raw HTML', async ({ page }) => {
   ).toBeVisible()
   expect(dialogs).toBe(0)
 })
+
+test('formats paragraph text inline (bold, link) and exports it', async ({ page }) => {
+  const para = sheet(page).locator('p').first()
+  await para.locator('span').first().dblclick()
+  await page.keyboard.press('Control+a')
+  await page.getByRole('button', { name: 'Bold (⌘B)' }).click()
+  await page.keyboard.press('End')
+  await page.keyboard.type(' Shop now')
+  await page.keyboard.press('Shift+Home')
+  await page.getByRole('button', { name: 'Link (select text first)' }).click()
+  await page.getByLabel('Link address').fill('https://example.com/shop')
+  await page.getByRole('button', { name: 'Add link' }).click()
+  await page.keyboard.press('Escape')
+  await expect(para.locator('b').first()).toBeVisible()
+  await expect(para.locator('a[href="https://example.com/shop"]')).toBeVisible()
+
+  await page.getByRole('banner').getByRole('button', { name: 'Export' }).click()
+  const [download] = await Promise.all([
+    page.waitForEvent('download'),
+    page.getByRole('button', { name: /Download this template/ }).click(),
+  ])
+  const json = JSON.parse(
+    Buffer.concat(await (await download.createReadStream()).toArray()).toString(),
+  )
+  const text: string = json[0].blocks.find((b: { type: string }) => b.type === 'paragraph').text
+  expect(text).toMatch(/<b>/)
+  expect(text).toContain('href="https://example.com/shop"')
+})
+
+test('keeps version history and restores an earlier version', async ({ page }) => {
+  const before = await blocks(page).count()
+  await page.getByRole('button', { name: /^Add Divider/ }).click()
+  await expect(blocks(page)).toHaveCount(before + 1)
+  await page.keyboard.press('Control+s')
+  await page.locator('header button[aria-haspopup="listbox"]').click()
+  await page.getByRole('button', { name: 'History', exact: true }).click()
+  const versions = page.getByRole('list', { name: 'Versions' }).getByRole('button')
+  await expect(versions).toHaveCount(2)
+  await expect(versions.first()).toContainText('Version 2')
+  await versions.last().click() // the original
+  await page.getByRole('button', { name: 'Restore version 1' }).click()
+  await expect(blocks(page)).toHaveCount(before)
+})
+
+test('exports email-ready HTML with tables and inlined styles', async ({ page }) => {
+  await page.getByRole('banner').getByRole('button', { name: 'Export' }).click()
+  const [download] = await Promise.all([
+    page.waitForEvent('download'),
+    page.getByRole('button', { name: /Download \.html/ }).click(),
+  ])
+  expect(download.suggestedFilename()).toBe('monthly-newsletter.html')
+  const html = Buffer.concat(await (await download.createReadStream()).toArray()).toString()
+  expect(html).toContain('<table role="presentation" class="email-bg"')
+  expect(html).toMatch(/<a class="button"[^>]*style="[^"]*background/)
+  expect(html).not.toContain('data-block')
+})

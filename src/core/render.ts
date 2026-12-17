@@ -6,6 +6,7 @@
  * Class names (h1, p, a.button, .divider, .columns/.column) match the sample templates'
  * CSS, so existing styles apply without changes.
  */
+import { richTextToHtml } from './richText'
 import { escapeHtml, safeImageSrc, safeUrl, sanitizeCss, sanitizeHtml } from './sanitize'
 import { assertNever, type Block, type ColumnBlock } from './types'
 
@@ -50,6 +51,11 @@ function attr(name: string, options: RenderOptions): string {
   return options.markers === false ? '' : ` data-block="${name}"`
 }
 
+/** Paragraph/column text: may hold allow-listed inline formatting (see core/richText.ts). */
+function richHtml(text: string, options: RenderOptions): string {
+  return richTextToHtml(text, options.variables ? { variables: options.variables } : {})
+}
+
 /** Plain text -> safe HTML, with placeholders filled and newlines as <br>. */
 function textHtml(text: string, options: RenderOptions): string {
   return escapeHtml(applyVariables(text, options.variables)).replace(/\n/g, '<br>')
@@ -60,7 +66,7 @@ export function renderBlock(block: Block, options: RenderOptions = {}): string {
     case 'header':
       return `<h1${attr('header', options)}>${textHtml(block.props.text, options)}</h1>`
     case 'paragraph':
-      return `<p${attr('paragraph', options)}>${textHtml(block.props.text, options)}</p>`
+      return `<p${attr('paragraph', options)}>${richHtml(block.props.text, options)}</p>`
     case 'image':
       return `<img${attr('image', options)} src="${escapeHtml(safeImageSrc(block.props.src))}" alt="${escapeHtml(block.props.alt)}">`
     case 'button':
@@ -89,7 +95,7 @@ export function renderBlock(block: Block, options: RenderOptions = {}): string {
 function renderColumns(columns: ColumnBlock[], options: RenderOptions): string {
   const cells = columns
     .map(
-      (c) => `<td class="column"${attr('column', options)}>${textHtml(c.props.text, options)}</td>`,
+      (c) => `<td class="column"${attr('column', options)}>${richHtml(c.props.text, options)}</td>`,
     )
     .join('')
   return `<table class="columns" role="presentation"><tr>${cells}</tr></table>`

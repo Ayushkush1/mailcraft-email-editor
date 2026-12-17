@@ -84,6 +84,8 @@ interface Actions {
   setStyles: (css: string) => void
   setBlocks: (blocks: Block[]) => void
   commitSave: () => void
+  /** Bring back an earlier version's content (blocks, styles, name, details). Undoable. */
+  restoreVersion: (id: string, from: EditorTemplate) => void
   // blocks
   addBlock: (type: KnownBlockType, index?: number) => string | null
   moveBlock: (fromIndex: number, toIndex: number) => void
@@ -200,6 +202,24 @@ export const useEditorStore = create<EditorState>()(
           ),
         setStyles: (css) => editActive((t) => void (t.styles = css), 'styles'),
         setBlocks: (blocks) => editActive((t) => void (t.blocks = blocks), 'html'),
+
+        restoreVersion: (id, from) =>
+          set((s) => {
+            const t = s.templates.find((x) => x.id === id)
+            if (!t) return
+            // Content and descriptive fields come from the old version; identity, the version
+            // counter and creation dates stay, so saving afterwards makes a new version.
+            t.blocks = from.blocks
+            t.styles = from.styles
+            t.meta.name = from.meta.name
+            t.meta.description = from.meta.description
+            t.meta.status = from.meta.status
+            t.meta.metadata.category = from.meta.metadata.category
+            t.meta.metadata.tags = from.meta.metadata.tags
+            if (!s.dirtyIds.includes(id)) s.dirtyIds.push(id)
+            s.activeId = id
+            s.selectedBlockId = null
+          }),
 
         commitSave: () =>
           set((s) => {

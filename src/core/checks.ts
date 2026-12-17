@@ -5,6 +5,7 @@
  * "warning" = the reader will see something broken; "tip" = worth a look, not broken.
  */
 import { applyVariables, PLACEHOLDER_RE } from './render'
+import { richTextToPlain } from './richText'
 import { safeUrl, sanitizeHtml } from './sanitize'
 import type { EditorTemplate } from './types'
 
@@ -41,7 +42,7 @@ export function runChecks(template: EditorTemplate, variables: Record<string, st
       case 'header':
       case 'paragraph':
       case 'column':
-        if (!b.props.text.trim())
+        if (!richTextToPlain(b.props.text).trim())
           add(
             'warning',
             'empty',

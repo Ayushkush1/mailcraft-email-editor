@@ -213,3 +213,37 @@ describe('CSS tidy-up', () => {
     expect(formatCss(out)).toBe(out) // already multi-line: left alone
   })
 })
+
+describe('inline rich text', () => {
+  it('keeps plain text plain and formatted text as allow-listed HTML', async () => {
+    const { htmlToRichText, richTextToHtml } = await import('./richText')
+    expect(htmlToRichText('Hello <b>world</b>')).toBe('Hello <b>world</b>')
+    expect(htmlToRichText('Tom &amp; Jerry')).toBe('Tom & Jerry') // no formatting -> plain text
+    expect(htmlToRichText('<strong>a</strong><em>b</em>')).toBe('<b>a</b><i>b</i>')
+    expect(htmlToRichText('<div>one</div><div>two</div>')).toBe('one\ntwo')
+    expect(richTextToHtml('a < b & c')).toBe('a &lt; b &amp; c')
+  })
+
+  it('strips anything that is not inline formatting, and makes links safe', async () => {
+    const { htmlToRichText } = await import('./richText')
+    const out = htmlToRichText(
+      '<b onclick="x()">Hi</b><script>alert(1)</script><a href="javascript:alert(1)">l</a><img src=x>',
+    )
+    expect(out).toBe('<b>Hi</b><a href="#">l</a>')
+  })
+
+  it('renders formatting in the email and survives the code-editor round trip', () => {
+    const block = {
+      ...createBlock('paragraph'),
+      props: { text: 'Save <b>50%</b> on <a href="https://x.com">shoes</a>' },
+    }
+    const html = renderBlocksHtml([block])
+    expect(html).toContain('<b>50%</b>')
+    expect(html).toContain('href="https://x.com"')
+    const [back] = htmlToBlocks(html)
+    expect(back).toMatchObject({
+      type: 'paragraph',
+      props: { text: 'Save <b>50%</b> on <a href="https://x.com">shoes</a>' },
+    })
+  })
+})
