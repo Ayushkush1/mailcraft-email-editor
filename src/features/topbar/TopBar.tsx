@@ -16,14 +16,16 @@ export function TopBar() {
   const canRedo = useHistory((h) => h.futureStates.length > 0)
 
   return (
-    <header className="relative z-30 grid h-16 grid-cols-[1fr_auto_1fr] items-center gap-4 border-b border-line bg-surface px-4">
+    <header className="relative z-30 grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-1 border-b border-line bg-surface px-3 py-2 md:h-16 md:grid-cols-[1fr_auto_1fr] md:px-4 md:py-0">
       <div className="flex min-w-0 items-center gap-3">
         <Logo />
         <TemplateSwitcher />
         <SaveState />
       </div>
 
-      <StepBar />
+      <div className="order-last col-span-2 flex justify-center md:order-none md:col-span-1">
+        <StepBar />
+      </div>
 
       <div className="flex items-center justify-end gap-1">
         <IconButton label="Undo (⌘Z)" disabled={!canUndo} onClick={undo}>

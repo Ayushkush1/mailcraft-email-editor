@@ -217,6 +217,16 @@ body {
 .paper-in {
   animation: paper-in 520ms var(--ease-calm) both;
 }
+/* Small screens: panels slide up from the bottom. */
+@keyframes sheet-up {
+  from {
+    transform: translateY(24px);
+    opacity: 0;
+  }
+}
+.sheet-up {
+  animation: sheet-up 280ms var(--ease-calm) both;
+}
 /* Switching steps: a soft cross-fade, no sliding. */
 @keyframes step-in {
   from {

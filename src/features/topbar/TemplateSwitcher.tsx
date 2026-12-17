@@ -55,7 +55,7 @@ export function TemplateSwitcher() {
         onClick={() => setOpen((o) => !o)}
         aria-haspopup="listbox"
         aria-expanded={open}
-        className="flex h-10 max-w-[320px] min-w-0 items-center gap-2 rounded-xl px-3 transition-colors hover:bg-surface-2"
+        className="flex h-10 max-w-[200px] min-w-0 md:max-w-[320px] items-center gap-2 rounded-xl px-3 transition-colors hover:bg-surface-2"
       >
         <span className="min-w-0 truncate text-[15px] font-semibold text-ink">
           {active?.meta.name ?? 'Choose a template'}
@@ -69,7 +69,7 @@ export function TemplateSwitcher() {
       </button>
 
       {open && (
-        <div className="rise-in absolute top-12 left-0 z-50 w-[420px] overflow-hidden rounded-2xl border border-line bg-surface shadow-float">
+        <div className="rise-in absolute top-12 left-0 z-50 w-[min(420px,calc(100vw-24px))] overflow-hidden rounded-2xl border border-line bg-surface shadow-float">
           <div className="flex items-center gap-2.5 border-b border-line px-4">
             <Search className="size-4 text-muted" />
             <input

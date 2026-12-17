@@ -2,14 +2,17 @@
  * Content settings for the selected block. Slides in only when a block is selected, so the
  * Write step stays uncluttered. Arranging (move, copy, remove) lives in the rail by the email.
  */
-import { X } from 'lucide-react'
+import { ArrowDown, ArrowUp, Copy, Trash2, X } from 'lucide-react'
 import { safeUrl, sanitizeHtml } from '../../core/sanitize'
 import { assertNever, type Block } from '../../core/types'
 import { Field, IconButton, TextArea, TextInput } from '../../components/ui'
 import { selectActiveTemplate, useEditorStore } from '../../store/editorStore'
+import { deleteBlockWithUndo } from '../actions'
 import { BLOCK_META } from '../blocks/blockMeta'
 
-export function BlockSheet({ block }: { block: Block }) {
+export function BlockSheet({ block, compact = false }: { block: Block; compact?: boolean }) {
+  const moveBlock = useEditorStore((s) => s.moveBlock)
+  const duplicateBlock = useEditorStore((s) => s.duplicateBlock)
   const template = useEditorStore(selectActiveTemplate)
   const selectBlock = useEditorStore((s) => s.selectBlock)
   const meta = BLOCK_META[block.type]
@@ -35,9 +38,35 @@ export function BlockSheet({ block }: { block: Block }) {
             Block {index + 1} of {count}
           </p>
         </div>
-        <IconButton label="Back to email style (Esc)" onClick={() => selectBlock(null)}>
-          <X className="size-4" />
-        </IconButton>
+        {compact ? (
+          // Small screens: the rail beside the email doesn't fit, so its actions live here.
+          <div className="mr-10 flex gap-0.5">
+            <IconButton
+              label="Move up"
+              disabled={index <= 0}
+              onClick={() => moveBlock(index, index - 1)}
+            >
+              <ArrowUp className="size-4" />
+            </IconButton>
+            <IconButton
+              label="Move down"
+              disabled={index >= count - 1}
+              onClick={() => moveBlock(index, index + 1)}
+            >
+              <ArrowDown className="size-4" />
+            </IconButton>
+            <IconButton label="Duplicate" onClick={() => duplicateBlock(block.id)}>
+              <Copy className="size-4" />
+            </IconButton>
+            <IconButton label="Remove" tone="danger" onClick={() => deleteBlockWithUndo(block.id)}>
+              <Trash2 className="size-4" />
+            </IconButton>
+          </div>
+        ) : (
+          <IconButton label="Back to email style (Esc)" onClick={() => selectBlock(null)}>
+            <X className="size-4" />
+          </IconButton>
+        )}
       </div>
 
       <div key={block.id} className="rise-in min-h-0 flex-1 space-y-5 overflow-y-auto px-5 py-5">

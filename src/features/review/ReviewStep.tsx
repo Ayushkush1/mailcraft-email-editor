@@ -23,10 +23,13 @@ export function ReviewStep() {
   const ready = isReadyToSend(findings)
 
   return (
-    <div className="grid h-full min-h-0 grid-cols-[1fr_380px]">
-      <section aria-label="Previews" className="relative min-h-0 min-w-0 overflow-auto bg-desk">
-        <div className="flex min-h-full items-start justify-center gap-10 px-10 pt-10 pb-32">
-          <figure className="w-full max-w-[680px] min-w-[420px]">
+    <div className="grid h-full min-h-0 grid-rows-[1fr_auto] overflow-y-auto lg:grid-cols-[1fr_340px] lg:grid-rows-1 lg:overflow-hidden xl:grid-cols-[1fr_380px]">
+      <section
+        aria-label="Previews"
+        className="relative min-w-0 bg-desk lg:min-h-0 lg:overflow-auto"
+      >
+        <div className="flex min-h-full flex-wrap items-start justify-center gap-10 px-4 pt-6 pb-32 md:px-10 md:pt-10">
+          <figure className="hidden w-full max-w-[680px] min-w-[420px] flex-1 md:block">
             <figcaption className="mb-3 text-[13px] font-medium text-muted">
               On a computer
             </figcaption>

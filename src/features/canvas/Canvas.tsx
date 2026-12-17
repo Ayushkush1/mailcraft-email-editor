@@ -10,6 +10,7 @@ import { Heading1, MousePointerClick, Pilcrow } from 'lucide-react'
 import { Fragment, useMemo, useRef } from 'react'
 import { cn } from '../../lib/cn'
 import { scopeCss } from '../../lib/scopeCss'
+import { useIsCompact } from '../../lib/useMediaQuery'
 import { selectActiveTemplate, useEditorStore } from '../../store/editorStore'
 import { insertBlock } from '../actions'
 import { CANVAS_END_ID, useDragInfo } from '../dnd/EditorDnd'
@@ -27,6 +28,7 @@ export function Canvas() {
   const variables = useEditorStore((s) => s.previewVariables)
   const drag = useDragInfo()
   const sheetRef = useRef<HTMLElement>(null)
+  const compact = useIsCompact()
 
   const styles = template?.styles ?? ''
   const scoped = useMemo(() => scopeCss(styles, SCOPE), [styles])
@@ -44,7 +46,7 @@ export function Canvas() {
   return (
     <div className="h-full overflow-y-auto" onClick={() => selectBlock(null)}>
       <style>{scoped}</style>
-      <div className="px-24 pt-16 pb-40">
+      <div className="px-3 pt-4 pb-32 md:px-24 md:pt-16 md:pb-40">
         {/*
           Two layers on purpose: the outer <article> is our layout (centred sheet, shadow);
           the inner .mc-email receives the template's `body { … }` rules. If they were one
@@ -56,11 +58,11 @@ export function Canvas() {
           aria-label={`Email: ${template.meta.name}`}
           className="paper-in relative mx-auto max-w-[680px] rounded-[20px] shadow-paper ring-1 ring-black/[0.04]"
         >
-          {idle && (
+          {idle && !compact && (
             <SelectionRail container={sheetRef} blocks={blocks} selectedId={selectedBlockId} />
           )}
           <div className="mc-email min-h-[520px] rounded-[20px]">
-            <div className="mx-auto max-w-[600px] px-6 py-12">
+            <div className="mx-auto max-w-[600px] px-4 py-8 md:px-6 md:py-12">
               {/* rectSortingStrategy handles the mixed layout: full-width blocks and half-width columns. */}
               <SortableContext items={ids} strategy={rectSortingStrategy}>
                 <div className="flex flex-wrap">
